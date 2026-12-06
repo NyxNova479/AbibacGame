@@ -24,8 +24,8 @@ Règles :
 | # | Étape | Ce qu'on apprend | Mode proposé | État |
 | --- | --- | --- | --- | --- |
 | 0 | Ossature : asmdef, `StudentState`, `MotivationRule` (exemple complet), tests EditMode | Assembly Definitions, classes C# pures, NUnit | Fais-le (Claude) | Fait |
-| 1 | `EffectiveWorkRule` : travail effectif et stress en cloche | Interpolation linéaire, validation d'arguments, TDD | Squelette | À faire |
-| 2 | Progression des niveaux et boucle progrès → compétence | Boucles de rétroaction, équilibrage | Squelette | À venir |
+| 1 | `EffectiveWorkRule` : travail effectif et stress en cloche | Interpolation linéaire, validation d'arguments, TDD | Squelette | Fait |
+| 2 | Progression des niveaux et boucle progrès → compétence | Boucles de rétroaction, équilibrage | Squelette | À faire |
 | 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Explique | À venir |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | À venir |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Explique | À venir |
@@ -40,3 +40,11 @@ Règles :
 4. Pousse sur une branche et ouvre une PR : je la relis.
 
 Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
+
+## Exercice 2 : `ProgressRule`
+
+1. Ouvre `Assets/_Project/Scripts/Simulation/ProgressRule.cs` et lis le commentaire en tête.
+2. Crée ta branche : `git switch -c exercice-2` (depuis `main` à jour).
+3. Implémente `ComputeLevelGain`, puis `ApplyWeek`. Les tests `ProgressRuleTests` passent au vert un par un.
+4. Réponds aux deux questions de design du commentaire, dans la description de ta PR.
+5. Ouvre une PR vers `main` : je la relis ligne par ligne.
