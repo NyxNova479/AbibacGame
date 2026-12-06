@@ -36,12 +36,12 @@ namespace AbibacGame.Simulation
         /// </summary>
         public float ComputeLevelGain(float currentLevel, float effectiveHours)
         {
-            // TODO (Mathis) : étape 1.
+
             if (effectiveHours < 0)
             { 
                 throw new ArgumentOutOfRangeException(nameof(effectiveHours), "Effective hours must be non-negative.");
             }
-            float LevelMax = 20f;
+            float LevelMax = StudentState.LevelMax;
             float gain = effectiveHours * _settings.LevelGainPerHour * (LevelMax - currentLevel) / LevelMax;
             return gain;
         }
@@ -52,35 +52,36 @@ namespace AbibacGame.Simulation
         /// </summary>
         public float ApplyWeek(StudentState student, float effectiveGermanHours, float effectiveHistoryHours)
         {
-            // TODO (Mathis) : étapes 1 à 3, en réutilisant ComputeLevelGain.
+
             if (effectiveGermanHours < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(effectiveGermanHours), "Effective German hours must be non-negative.");
             }
+
+            if (effectiveHistoryHours < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(effectiveHistoryHours), "Effective History hours must be non-negative.");
+            }
             else
             {
-                if (effectiveHistoryHours < 0)
+                float germanLevelGain = ComputeLevelGain(student.GermanLevel, effectiveGermanHours);
+                float historyLevelGain = ComputeLevelGain(student.HistoryLevel, effectiveHistoryHours);
+                float totalLevelGain = germanLevelGain + historyLevelGain;
+                student.GermanLevel += germanLevelGain;
+                student.HistoryLevel += historyLevelGain;
+                if (totalLevelGain >= _settings.StagnationThreshold)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(effectiveHistoryHours), "Effective History hours must be non-negative.");
+                    student.Competence += totalLevelGain * _settings.CompetencePerLevelPoint;
                 }
                 else
                 {
-                    float germanLevelGain = ComputeLevelGain(student.GermanLevel, effectiveGermanHours);
-                    float historyLevelGain = ComputeLevelGain(student.HistoryLevel, effectiveHistoryHours);
-                    float totalLevelGain = germanLevelGain + historyLevelGain;
-                    student.GermanLevel += germanLevelGain;
-                    student.HistoryLevel += historyLevelGain;
-                    if (totalLevelGain >= _settings.StagnationThreshold)
-                    {
-                        student.Competence += totalLevelGain * _settings.CompetencePerLevelPoint;
-                    }
-                    else
-                    {
-                        student.Competence -= _settings.StagnationPenalty;
-                    }
-                    return totalLevelGain;
+                    student.Competence -= _settings.StagnationPenalty;
                 }
+                return totalLevelGain;
             }
+
+
+
         }
     }
 }
