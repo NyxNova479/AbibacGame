@@ -31,7 +31,7 @@ Règles :
 | 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | Fait |
 | 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
-| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Explique | À venir |
+| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | À faire |
 | 6 | Actions des profs et budget en cascade | Modèle de données, coûts, UI de planning | Squelette | À venir |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
@@ -68,3 +68,11 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 - Ensuite (plomberie, Claude) : le `GameLoop` lit des `StudentDefinition`, un menu crée les 6 assets d'exemple, et le panneau de debug affiche tendances et alertes de décrochage.
 
 Branche `exercice-4`, puis PR.
+
+## Exercice 5 : plan de classe et couleur de motivation
+
+- **5a, `SeatingPlan`** (`Simulation/`) : qui est assis où, dans les deux sens, et qui sont les voisins de table. Servira à placer les élèves dans la vue, puis à la contagion du GDD. Tests `SeatingPlanTests`.
+- **5b, `MotivationPalette`** (`UI/`) : la couleur d'un élève selon sa motivation, rouge → jaune → vert. Même logique que `StressFactor`. Tests `MotivationPaletteTests`.
+- Ensuite (plomberie, Claude) : la vue top-down, avec des carrés pixel art aux places du plan, colorés selon la motivation, et une Pixel Perfect Camera.
+
+Branche `exercice-5`, puis PR.
