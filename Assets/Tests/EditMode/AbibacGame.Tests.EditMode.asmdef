@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "AbibacGame.Simulation",
-        "AbibacGame.Core"
+        "AbibacGame.Core",
+        "AbibacGame.UI"
     ],
     "includePlatforms": [
         "Editor"
