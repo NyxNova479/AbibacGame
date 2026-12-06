@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace AbibacGame.Tests.EditMode
 {
-    /// <summary>Tests de l'EXERCICE 4b. Ils utilisent les valeurs par défaut des champs (comme StudentSetup).</summary>
+    /// <summary>Tests de l'EXERCICE 4b. Ils utilisent les valeurs par défaut des champs.</summary>
     [Category("Exercice4")]
     public class StudentDefinitionTests
     {

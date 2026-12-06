@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using AbibacGame.Core;
+using UnityEditor;
+using UnityEngine;
+
+namespace AbibacGame.Editor
+{
+    /// <summary>
+    /// Menu « Abibac > Créer la classe d'exemple » : crée 6 assets StudentDefinition aux profils variés
+    /// dans Assets/_Project/Data/Students, et les branche sur le GameLoop sélectionné s'il y en a un.
+    /// Un asset qui existe déjà n'est PAS écrasé : tes réglages faits à la main sont conservés.
+    ///
+    /// À lire pour apprendre : SerializedObject permet d'écrire dans des champs [SerializeField] private
+    /// depuis l'éditeur, exactement comme le fait l'Inspector (avec Undo et sauvegarde).
+    /// </summary>
+    public static class SampleClassCreator
+    {
+        private const string DataFolder = "Assets/_Project/Data";
+        private const string StudentsFolder = DataFolder + "/Students";
+
+        private static readonly Profile[] Profiles =
+        {
+            //          nom       motiv comp  auto  appart énergie stress all.  hist. h.all h.hist
+            new Profile("Lena",   70f,  65f,  60f,  70f,   80f,    35f,   13f,  12f,  6f,   5f),
+            new Profile("Tom",    40f,  35f,  45f,  60f,   70f,    20f,   8f,   9f,   3f,   3f),
+            new Profile("Ines",   60f,  70f,  50f,  40f,   60f,    65f,   14f,  15f,  8f,   8f),
+            new Profile("Jonas",  55f,  50f,  70f,  55f,   90f,    25f,   11f,  10f,  5f,   4f),
+            new Profile("Chloe",  30f,  30f,  35f,  30f,   40f,    50f,   7f,   8f,   4f,   4f),
+            new Profile("Malik",  50f,  55f,  55f,  75f,   75f,    40f,   10f,  12f,  5f,   6f),
+        };
+
+        [MenuItem("Abibac/Créer la classe d'exemple")]
+        private static void CreateSampleClass()
+        {
+            EnsureFolder("Assets/_Project", "Data");
+            EnsureFolder(DataFolder, "Students");
+
+            var definitions = new List<StudentDefinition>();
+            int createdCount = 0;
+            foreach (Profile profile in Profiles)
+            {
+                string path = $"{StudentsFolder}/{profile.Name}.asset";
+                var definition = AssetDatabase.LoadAssetAtPath<StudentDefinition>(path);
+                if (definition == null)
+                {
+                    definition = ScriptableObject.CreateInstance<StudentDefinition>();
+                    AssetDatabase.CreateAsset(definition, path);
+                    Apply(profile, definition);
+                    createdCount++;
+                }
+
+                definitions.Add(definition);
+            }
+
+            AssetDatabase.SaveAssets();
+
+            GameLoop gameLoop = Selection.activeGameObject != null ? Selection.activeGameObject.GetComponent<GameLoop>() : null;
+            if (gameLoop != null)
+            {
+                AssignToGameLoop(gameLoop, definitions);
+            }
+
+            string assignMessage = gameLoop != null
+                ? $"branchés sur « {gameLoop.name} »"
+                : "aucun GameLoop sélectionné : sélectionne l'objet GameLoop et relance le menu pour les brancher";
+            Debug.Log($"Classe d'exemple : {createdCount} asset(s) créé(s) dans {StudentsFolder}, {assignMessage}.");
+        }
+
+        private static void Apply(Profile profile, StudentDefinition definition)
+        {
+            var serialized = new SerializedObject(definition);
+            SetString(serialized, "_displayName", profile.Name);
+            SetFloat(serialized, "_motivation", profile.Motivation);
+            SetFloat(serialized, "_competence", profile.Competence);
+            SetFloat(serialized, "_autonomy", profile.Autonomy);
+            SetFloat(serialized, "_belonging", profile.Belonging);
+            SetFloat(serialized, "_energy", profile.Energy);
+            SetFloat(serialized, "_stress", profile.Stress);
+            SetFloat(serialized, "_germanLevel", profile.GermanLevel);
+            SetFloat(serialized, "_historyLevel", profile.HistoryLevel);
+            SetFloat(serialized, "_germanHours", profile.GermanHours);
+            SetFloat(serialized, "_historyHours", profile.HistoryHours);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AssignToGameLoop(GameLoop gameLoop, IReadOnlyList<StudentDefinition> definitions)
+        {
+            var serialized = new SerializedObject(gameLoop);
+            SerializedProperty list = FindOrThrow(serialized, "_students");
+            list.arraySize = definitions.Count;
+            for (int i = 0; i < definitions.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = definitions[i];
+            }
+
+            serialized.ApplyModifiedProperties(); // avec Undo : Ctrl+Z annule le branchement
+        }
+
+        private static void SetFloat(SerializedObject serialized, string field, float value) =>
+            FindOrThrow(serialized, field).floatValue = value;
+
+        private static void SetString(SerializedObject serialized, string field, string value) =>
+            FindOrThrow(serialized, field).stringValue = value;
+
+        // Si un champ est renommé dans StudentDefinition, on veut une erreur claire plutôt qu'un asset à moitié rempli.
+        private static SerializedProperty FindOrThrow(SerializedObject serialized, string field)
+        {
+            SerializedProperty property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                throw new System.InvalidOperationException(
+                    $"Champ « {field} » introuvable sur {serialized.targetObject.GetType().Name}. A-t-il été renommé ?");
+            }
+
+            return property;
+        }
+
+        private static void EnsureFolder(string parent, string name)
+        {
+            if (!AssetDatabase.IsValidFolder($"{parent}/{name}"))
+            {
+                AssetDatabase.CreateFolder(parent, name);
+            }
+        }
+
+        private readonly struct Profile
+        {
+            public Profile(string name, float motivation, float competence, float autonomy, float belonging,
+                float energy, float stress, float germanLevel, float historyLevel, float germanHours, float historyHours)
+            {
+                Name = name;
+                Motivation = motivation;
+                Competence = competence;
+                Autonomy = autonomy;
+                Belonging = belonging;
+                Energy = energy;
+                Stress = stress;
+                GermanLevel = germanLevel;
+                HistoryLevel = historyLevel;
+                GermanHours = germanHours;
+                HistoryHours = historyHours;
+            }
+
+            public string Name { get; }
+            public float Motivation { get; }
+            public float Competence { get; }
+            public float Autonomy { get; }
+            public float Belonging { get; }
+            public float Energy { get; }
+            public float Stress { get; }
+            public float GermanLevel { get; }
+            public float HistoryLevel { get; }
+            public float GermanHours { get; }
+            public float HistoryHours { get; }
+        }
+    }
+}
