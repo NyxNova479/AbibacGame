@@ -6,7 +6,7 @@
 
 ## Pitch et piliers
 
-Un jeu de gestion systémique au tour par semaine : le joueur répartit le temps et l'énergie de trois profs pour qu'une classe Abibac garde l'envie de travailler jusqu'à l'Abitur. Chaque élève est un petit système de besoins qui réagit aux cours, aux autres élèves et à sa vie hors du lycée. On ne peut pas aider tout le monde chaque semaine : tout le jeu est dans ces arbitrages. Le tout se joue dans une vue de la salle de classe, sur un ton tendre et léger.
+Un jeu de gestion systémique au tour par semaine : le joueur répartit le temps et l'énergie de trois profs pour qu'une classe Abibac garde l'envie de travailler jusqu'à l'Abitur. Chaque élève est un petit système de besoins qui réagit aux cours, aux autres élèves et à sa vie hors du lycée. On ne peut pas aider tout le monde chaque semaine : tout le jeu est dans ces arbitrages. Le tout se joue dans une vue top-down de la salle de classe, en pixel art très basique, sur un ton tendre et léger.
 
 **Décidé :** le joueur incarne un coordinateur de la section Abibac, une sorte de « directeur pédagogique » invisible qui décide où vont les efforts des profs.
 
@@ -171,7 +171,7 @@ Décisions prises avec Mathis le 5 décembre 2026 :
 | Sujet | Décision |
 | --- | --- |
 | Rôle du joueur | Coordinateur invisible de la section |
-| Vue | La salle de classe |
+| Vue | La salle de classe, en top-down, pixel art très basique |
 | Public | Élèves Abibac (B2–C1), pour réviser en se détendant |
 | Durée d'une partie | De la Seconde à la Terminale (9 trimestres) |
 | Ton | Tendre et léger |

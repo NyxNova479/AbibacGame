@@ -1,0 +1,42 @@
+# Feuille de route du prototype
+
+Le projet est aussi un projet d'apprentissage : Mathis code, Claude prépare, explique et relit.
+Chaque étape dit ce qu'elle fait apprendre et qui tient le clavier.
+
+## Comment on collabore
+
+Pour chaque tâche, Mathis choisit un des trois modes (par défaut : **squelette**).
+
+| Mode | Claude fait | Mathis fait |
+| --- | --- | --- |
+| Explique | Explique le concept, propose une approche, répond aux questions | Conçoit et code tout |
+| Squelette | Écrit les signatures, la doc et les tests (rouges) | Implémente jusqu'à ce que les tests passent |
+| Fais-le | Code la tâche, puis explique les choix clés en quelques lignes | Relit, pose des questions, adapte |
+
+Règles :
+
+- Les tests sont la spécification : on ne change pas une valeur attendue pour faire passer un test, on en discute.
+- Mathis pousse son travail sur une branche et ouvre une PR ; Claude la relit comme un lead dev (bugs, lisibilité, conventions du `CLAUDE.md`).
+- Un « fais-le » est toujours possible, sans justification.
+
+## Étapes
+
+| # | Étape | Ce qu'on apprend | Mode proposé | État |
+| --- | --- | --- | --- | --- |
+| 0 | Ossature : asmdef, `StudentState`, `MotivationRule` (exemple complet), tests EditMode | Assembly Definitions, classes C# pures, NUnit | Fais-le (Claude) | Fait |
+| 1 | `EffectiveWorkRule` : travail effectif et stress en cloche | Interpolation linéaire, validation d'arguments, TDD | Squelette | À faire |
+| 2 | Progression des niveaux et boucle progrès → compétence | Boucles de rétroaction, équilibrage | Squelette | À venir |
+| 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Explique | À venir |
+| 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | À venir |
+| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Explique | À venir |
+| 6 | Actions des profs et budget en cascade | Modèle de données, coûts, UI de planning | Squelette | À venir |
+| 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
+
+## Exercice 1 : `EffectiveWorkRule`
+
+1. Ouvre `Assets/_Project/Scripts/Simulation/EffectiveWorkRule.cs` et lis le commentaire en tête.
+2. Dans Unity : *Window > General > Test Runner*, onglet **EditMode**, lance tout. Les tests `StudentState` et `MotivationRule` doivent être verts, ceux de `EffectiveWorkRuleTests` rouges.
+3. Implémente `StressFactor`, puis `Compute`, en relançant les tests à chaque fois.
+4. Pousse sur une branche et ouvre une PR : je la relis.
+
+Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
