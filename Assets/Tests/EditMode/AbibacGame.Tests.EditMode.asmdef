@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "AbibacGame.Simulation"
+        "AbibacGame.Simulation",
+        "AbibacGame.Core"
     ],
     "includePlatforms": [
         "Editor"
