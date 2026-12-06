@@ -39,8 +39,21 @@ namespace AbibacGame.Simulation
         /// </summary>
         public StudentWeekReport SimulateStudent(StudentState student, StudyPlan plan)
         {
-            // TODO (Mathis) : exercice 3b.
-            throw new NotImplementedException("Exercice 3b : SimulateStudent");
+            if(student == null)
+            {
+                throw new ArgumentNullException(nameof(student), "L'élève ne peut pas être null.");
+            }
+
+
+            float motivationBefore = student.Motivation;
+            float effectiveGermanHours = _workRule.Compute(student, plan.GermanHours);
+            float effectiveHistoryHours = _workRule.Compute(student, plan.HistoryHours);
+
+            float totalLevelGain = _progressRule.ApplyWeek(student, effectiveGermanHours, effectiveHistoryHours);
+            
+            _motivationRule.Apply(student);
+
+            return new StudentWeekReport(student.Name, totalLevelGain, motivationBefore, student.Motivation);
         }
 
         /// <summary>
@@ -50,8 +63,27 @@ namespace AbibacGame.Simulation
         /// </summary>
         public IReadOnlyList<StudentWeekReport> SimulateWeek(IReadOnlyList<StudentState> students, IReadOnlyList<StudyPlan> plans)
         {
-            // TODO (Mathis) : exercice 3b, en réutilisant SimulateStudent.
-            throw new NotImplementedException("Exercice 3b : SimulateWeek");
+
+            foreach (var student in students)
+            {
+                if (student == null)
+                {
+                    throw new ArgumentNullException(nameof(students), "La liste des élèves ne peut pas contenir d'élément null.");
+                }
+            }
+
+            if (students.Count != plans.Count)
+            {
+                throw new ArgumentException("Les listes des élèves et des plans d'étude doivent avoir la même taille.");
+            }
+
+            var reports = new List<StudentWeekReport>();
+            for (int i = 0; i < students.Count; i++)
+            {
+                var report = SimulateStudent(students[i], plans[i]);
+                reports.Add(report);
+            }
+            return reports;
         }
     }
 }

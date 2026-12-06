@@ -72,7 +72,7 @@ namespace AbibacGame.Core
         /// </summary>
         public void AdvanceWeek()
         {
-            // TODO (Mathis) : exercice 3a.
+
             if (IsCycleOver)
             {
                 throw new InvalidOperationException("Le cycle est déjà terminé, il n'y a plus de semaine à avancer.");
