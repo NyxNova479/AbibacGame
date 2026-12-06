@@ -21,9 +21,10 @@ namespace AbibacGame.Core
     [CreateAssetMenu(fileName = "NouvelEleve", menuName = "Abibac/Élève")]
     public sealed class StudentDefinition : ScriptableObject
     {
-        // TODO (Mathis) : champs sérialisés. Le premier est donné en exemple.
+
         [SerializeField] private string _displayName = "Élève";
 
+        [Header("Jauges (0–100)")]
         [Range(0f, 100f)][SerializeField] private float _motivation = 50f;
         [Range(0f, 100f)][SerializeField] private float _competence = 50f;
         [Range(0f, 100f)][SerializeField] private float _autonomy = 50f;
@@ -31,11 +32,11 @@ namespace AbibacGame.Core
         [Range(0f, 100f)][SerializeField] private float _energy = 80f;
         [Range(0f, 100f)][SerializeField] private float _stress = 30f;
 
-
+        [Header("Niveaux (0–20)")]
         [Range(0f, 20f)][SerializeField] private float _germanLevel = 10f;
         [Range(0f, 20f)][SerializeField] private float _historyLevel = 10f;
 
-
+        [Header("Heures de travail par semaine (provisoire, étape 6 : actions des profs)")]
         [Min(0f)][SerializeField] private float _germanHours = 5f;
         [Min(0f)][SerializeField] private float _historyHours = 5f;
 
@@ -44,7 +45,7 @@ namespace AbibacGame.Core
         /// <summary>Crée un état de simulation NEUF à partir des valeurs de l'asset.</summary>
         public StudentState CreateState()
         {
-            // TODO (Mathis)
+
             return new StudentState(_displayName)
             {
                 Motivation = _motivation,
@@ -61,7 +62,7 @@ namespace AbibacGame.Core
         /// <summary>Crée le plan de travail hebdomadaire à partir des valeurs de l'asset.</summary>
         public StudyPlan CreatePlan()
         {
-            // TODO (Mathis)
+   
             return new StudyPlan(_germanHours, _historyHours);
         }
     }
