@@ -30,7 +30,7 @@ Règles :
 | 2 | Progression des niveaux et boucle progrès → compétence | Boucles de rétroaction, équilibrage | Squelette | Fait |
 | 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | Fait |
 | 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
-| 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | À venir |
+| 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | À faire |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Explique | À venir |
 | 6 | Actions des profs et budget en cascade | Modèle de données, coûts, UI de planning | Squelette | À venir |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
@@ -59,3 +59,11 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 3. *Add Component* : `GameLoop` (6 élèves d'exemple se remplissent tout seuls), puis `SimulationDebugPanel`.
 4. Play, puis « Semaine suivante » ou « +12 semaines ».
 5. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
+
+## Exercice 4 : historique, décrochage et premier ScriptableObject
+
+- **4a, `StudentHistory`** (`Simulation/`) : enregistrer une photo de l'élève chaque semaine, calculer une tendance de motivation, détecter un élève « à risque » de décrochage. C# pur, tests `StudentHistoryTests`.
+- **4b, `StudentDefinition`** (`Core/Definitions/`) : ton premier ScriptableObject. Ajoute les champs en t'inspirant de `StudentSetup`, puis `CreateState()` et `CreatePlan()`. Tests `StudentDefinitionTests`.
+- Ensuite (plomberie, Claude) : le `GameLoop` lit des `StudentDefinition`, un menu crée les 6 assets d'exemple, et le panneau de debug affiche tendances et alertes de décrochage.
+
+Branche `exercice-4`, puis PR.
