@@ -72,8 +72,42 @@ namespace AbibacGame.Core
         /// </summary>
         public void AdvanceWeek()
         {
-            // TODO (Mathis) : exercice 3a.
-            throw new NotImplementedException("Exercice 3a : AdvanceWeek");
+
+            if (IsCycleOver)
+            {
+                throw new InvalidOperationException("Le cycle est déjà terminé, il n'y a plus de semaine à avancer.");
+            }
+            if (Week < _weeksPerTerm)
+            {
+                Week++;
+                WeekAdvanced?.Invoke(Week);
+            }
+            else
+            {
+                TermEnded?.Invoke(Term);
+                if (Term < _termsPerYear)
+                {
+                    Term++;
+                    Week = 1;
+                    WeekAdvanced?.Invoke(Week);
+                }
+                else
+                {
+                    YearEnded?.Invoke(Year);
+                    if (Year < SchoolYear.Terminale)
+                    {
+                        Year = (SchoolYear)((int)Year + 1);
+                        Term = 1;
+                        Week = 1;
+                        WeekAdvanced?.Invoke(Week);
+                    }
+                    else
+                    {
+                        IsCycleOver = true;
+                        CycleEnded?.Invoke();
+                    }
+                }
+            }
         }
     }
 }
