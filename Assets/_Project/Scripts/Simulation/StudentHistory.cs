@@ -14,18 +14,24 @@ namespace AbibacGame.Simulation
     public sealed class StudentHistory
     {
         // TODO (Mathis) : déclarer le stockage des photos.
+        private List<StudentSnapshot> _snapshots = new List<StudentSnapshot>();
 
         /// <summary>Nombre de semaines enregistrées.</summary>
-        public int Count => throw new NotImplementedException("Exercice 4a : Count");
+        public int Count => _snapshots.Count;
 
         /// <summary>Photo de la semaine d'indice donné (0 = la plus ancienne).</summary>
-        public StudentSnapshot this[int index] => throw new NotImplementedException("Exercice 4a : indexeur");
+        public StudentSnapshot this[int index] => _snapshots[index];
 
         /// <summary>Ajoute une photo de l'état actuel de l'élève. ArgumentNullException si student est null.</summary>
         public void Record(StudentState student)
         {
-            // TODO (Mathis) : utiliser StudentSnapshot.From.
-            throw new NotImplementedException("Exercice 4a : Record");
+
+            if(student == null)
+                throw new ArgumentNullException(nameof(student));
+
+
+
+            _snapshots.Add(StudentSnapshot.From(student));
         }
 
         /// <summary>
@@ -38,8 +44,15 @@ namespace AbibacGame.Simulation
         /// </summary>
         public float MotivationTrend(int weeks)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 4a : MotivationTrend");
+
+            if (weeks < 1)
+                throw new ArgumentOutOfRangeException(nameof(weeks), "weeks must be at least 1.");
+            if (_snapshots.Count < 2)
+                return 0;
+
+            float lastSnapshotMotivation = _snapshots[_snapshots.Count - 1].Motivation;
+            float previousSnapshotMotivation = _snapshots[Math.Max(0, _snapshots.Count - 1 - weeks)].Motivation;
+            return lastSnapshotMotivation - previousSnapshotMotivation;
         }
 
         /// <summary>
@@ -50,8 +63,17 @@ namespace AbibacGame.Simulation
         /// </summary>
         public bool IsAtRisk(float threshold, int consecutiveWeeks)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 4a : IsAtRisk");
+
+            if (consecutiveWeeks < 1)
+                throw new ArgumentOutOfRangeException(nameof(consecutiveWeeks), "consecutiveWeeks must be at least 1.");
+            if (_snapshots.Count < consecutiveWeeks)
+                return false;
+            for (int i = 1; i <= consecutiveWeeks; i++)
+            {
+                if (_snapshots[_snapshots.Count - i].Motivation >= threshold)
+                    return false;
+            }
+            return true;
         }
     }
 }
