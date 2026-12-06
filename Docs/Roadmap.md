@@ -28,7 +28,8 @@ Règles :
 | 0 | Ossature : asmdef, `StudentState`, `MotivationRule` (exemple complet), tests EditMode | Assembly Definitions, classes C# pures, NUnit | Fais-le (Claude) | Fait |
 | 1 | `EffectiveWorkRule` : travail effectif et stress en cloche | Interpolation linéaire, validation d'arguments, TDD | Squelette | Fait |
 | 2 | Progression des niveaux et boucle progrès → compétence | Boucles de rétroaction, équilibrage | Squelette | Fait |
-| 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | À faire |
+| 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | Fait |
+| 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | À venir |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Explique | À venir |
 | 6 | Actions des profs et budget en cascade | Modèle de données, coûts, UI de planning | Squelette | À venir |
@@ -50,3 +51,11 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 3. Implémente `ComputeLevelGain`, puis `ApplyWeek`. Les tests `ProgressRuleTests` passent au vert un par un.
 4. Réponds aux deux questions de design du commentaire, dans la description de ta PR.
 5. Ouvre une PR vers `main` : je la relis ligne par ligne.
+
+## Voir la simulation tourner (après l'étape 3)
+
+1. Ouvre `Assets/Scenes/SampleScene`.
+2. *GameObject > Create Empty*, renomme-le `GameLoop`.
+3. *Add Component* : `GameLoop` (6 élèves d'exemple se remplissent tout seuls), puis `SimulationDebugPanel`.
+4. Play, puis « Semaine suivante » ou « +12 semaines ».
+5. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
