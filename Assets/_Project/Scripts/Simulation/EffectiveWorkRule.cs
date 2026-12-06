@@ -31,10 +31,7 @@ namespace AbibacGame.Simulation
         public float StressFactor(float stress)
         {
             // TODO (Mathis) : implémenter la courbe décrite plus haut.
-            /// Le facteur de stress est une « courbe en cloche » simplifiée, en deux segments droits :
-            ///   - de stress 0 à OptimalStress : monte linéairement de 1 à (1 + PeakBonus) ;
-            ///   - de OptimalStress à 100 : descend linéairement de (1 + PeakBonus) à MaxStressFactor.
-            /// Indices : une interpolation linéaire, c'est a + (b - a) * t avec t entre 0 et 1.s
+
             if (stress < 0 || stress > 100)
             {
                 throw new ArgumentOutOfRangeException(nameof(stress), "Stress must be between 0 and 100.");
@@ -50,7 +47,7 @@ namespace AbibacGame.Simulation
             else
             {
                 t = (stress - _settings.OptimalStress) / (100f - _settings.OptimalStress);
-                effectiveStress = (1f + _settings.PeakBonus - 1f) + (_settings.MaxStressFactor - (1f + _settings.PeakBonus - 1f)) * t;
+                effectiveStress = (1f + _settings.PeakBonus) + (_settings.MaxStressFactor - (1f + _settings.PeakBonus)) * t;
             }
 
             return effectiveStress;
@@ -67,8 +64,10 @@ namespace AbibacGame.Simulation
             {
                 throw new ArgumentOutOfRangeException(nameof(studyHours), "studyHours cannot be negative.");
             }
+            float motivation = Math.Clamp(student.Motivation, 0, 100) / 100f;
+            float energy = Math.Clamp(student.Energy, 0, 100) / 100f;
 
-            float effectiveHours = studyHours * Math.Clamp(student.Motivation,0,1) * Math.Clamp(student.Energy,0,1) * StressFactor(student.Stress);
+            float effectiveHours = studyHours * motivation * energy * StressFactor(student.Stress);
             return effectiveHours;
         }
     }
