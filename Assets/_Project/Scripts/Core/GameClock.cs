@@ -75,44 +75,38 @@ namespace AbibacGame.Core
             // TODO (Mathis) : exercice 3a.
             if (IsCycleOver)
             {
-                throw new InvalidOperationException("Le cycle est déjà terminé.");
+                throw new InvalidOperationException("Le cycle est déjà terminé, il n'y a plus de semaine à avancer.");
             }
             if (Week <= _weeksPerTerm)
             {
                 Week++;
                 WeekAdvanced?.Invoke(Week);
             }
-            if (Week > _weeksPerTerm)
+            else
             {
                 TermEnded?.Invoke(Term);
-                Week = 1;
-                Term++;
-                if (Term > _termsPerYear)
+                if (Term < _termsPerYear)
+                {
+                    Term++;
+                    Week = 1;
+                    WeekAdvanced?.Invoke(Week);
+                }
+                else
                 {
                     YearEnded?.Invoke(Year);
-                    if (Year == SchoolYear.Terminale)
+                    if (Year < SchoolYear.Terminale)
+                    {
+                        Year = (SchoolYear)((int)Year + 1);
+                        Term = 1;
+                        Week = 1;
+                        WeekAdvanced?.Invoke(Week);
+                    }
+                    else
                     {
                         IsCycleOver = true;
                         CycleEnded?.Invoke();
                     }
-                    else
-                    {
-                        Year = (SchoolYear)((int)Year + 1);
-                        Term = 1;
-                        WeekAdvanced?.Invoke(Week);
-                    }
                 }
-                else
-                {
-                    WeekAdvanced?.Invoke(Week);
-                }
-
-            }
-            if (Week == _weeksPerTerm && Term == _termsPerYear && Year == SchoolYear.Terminale)
-            {
-                IsCycleOver = true;
-                CycleEnded?.Invoke();
-
             }
         }
     }
