@@ -1,4 +1,6 @@
-# Étape 3 : la boucle de semaine (mode « explique »)
+# Étape 3 : la boucle de semaine
+
+> **Mise à jour : l'étape est passée en mode « squelette ».** Les quatre questions ci-dessous sont tranchées dans les commentaires de `GameClock` et `WeekSimulator` (lis le « pourquoi », c'est la partie à retenir). À toi : `GameClock.AdvanceWeek` (exercice 3a), puis `WeekSimulator.SimulateStudent` et `SimulateWeek` (exercice 3b). Les tests sont écrits, catégorie `Exercice3`.
 
 Objectif : faire tourner la simulation semaine après semaine. À la fin de l'étape, un test peut simuler un trimestre complet de 12 semaines pour 6 élèves, sans scène ni UI.
 
