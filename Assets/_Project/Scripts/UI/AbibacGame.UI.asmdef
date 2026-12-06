@@ -1,0 +1,17 @@
+{
+    "name": "AbibacGame.UI",
+    "rootNamespace": "AbibacGame.UI",
+    "references": [
+        "AbibacGame.Core",
+        "AbibacGame.Simulation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
