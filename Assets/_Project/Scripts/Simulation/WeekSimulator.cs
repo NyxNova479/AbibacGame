@@ -77,7 +77,7 @@ namespace AbibacGame.Simulation
                 throw new ArgumentException("Les listes des élèves et des plans d'étude doivent avoir la même taille.");
             }
 
-            var reports = new List<StudentWeekReport>();
+            var reports = new List<StudentWeekReport>(students.Count);
             for (int i = 0; i < students.Count; i++)
             {
                 var report = SimulateStudent(students[i], plans[i]);
