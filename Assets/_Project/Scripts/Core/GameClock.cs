@@ -77,7 +77,7 @@ namespace AbibacGame.Core
             {
                 throw new InvalidOperationException("Le cycle est déjà terminé, il n'y a plus de semaine à avancer.");
             }
-            if (Week <= _weeksPerTerm)
+            if (Week < _weeksPerTerm)
             {
                 Week++;
                 WeekAdvanced?.Invoke(Week);
