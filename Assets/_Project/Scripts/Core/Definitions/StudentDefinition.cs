@@ -12,11 +12,8 @@ namespace AbibacGame.Core
     /// En Play mode dans l'éditeur, une modification faite par le code sur un asset est sauvegardée pour de bon !
     /// D'où CreateState() : elle fabrique un StudentState neuf, que la simulation peut modifier librement.
     ///
-    /// Modèle : StudentSetup (même dossier Core) a déjà tous les champs et attributs. Ici :
-    ///   1. ajoute les champs sérialisés (nom affiché, 6 jauges, 2 niveaux, 2 volumes d'heures),
-    ///      avec les mêmes valeurs par défaut et les mêmes [Range] que StudentSetup ;
-    ///   2. implémente CreateState() et CreatePlan().
-    /// Quand ce sera fait, le GameLoop pourra lire une liste de StudentDefinition (plomberie, fait par Claude).
+    /// Le GameLoop lit une liste de StudentDefinition ; le menu « Abibac > Créer la classe d'exemple »
+    /// en crée six. Attention : renommer un champ ici casse ce menu (il écrit les champs par leur nom).
     /// </summary>
     [CreateAssetMenu(fileName = "NouvelEleve", menuName = "Abibac/Élève")]
     public sealed class StudentDefinition : ScriptableObject

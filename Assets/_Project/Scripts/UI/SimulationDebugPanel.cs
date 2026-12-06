@@ -16,8 +16,12 @@ namespace AbibacGame.UI
         private const int MaxLogLines = 6;
         private const float NameWidth = 70f;
         private const float ValueWidth = 62f;
+        private const float WideWidth = 90f;
 
-        [SerializeField] private float _panelWidth = 640f;
+        [SerializeField] private float _panelWidth = 820f;
+
+        [Tooltip("Nombre de semaines sur lesquelles on calcule la tendance de motivation.")]
+        [Min(1)] [SerializeField] private int _trendWeeks = 4;
 
         private readonly List<string> _log = new List<string>();
         private GameLoop _gameLoop;
@@ -113,6 +117,8 @@ namespace AbibacGame.UI
             Cell("Allem.", ValueWidth);
             Cell("Hist.", ValueWidth);
             Cell("Gain", ValueWidth);
+            Cell($"Tend. {_trendWeeks} sem.", WideWidth);
+            Cell("Alerte", WideWidth);
             GUILayout.EndHorizontal();
 
             IReadOnlyList<StudentState> students = _gameLoop.Students;
@@ -132,6 +138,8 @@ namespace AbibacGame.UI
                 Cell(student.GermanLevel.ToString("0.0"), ValueWidth);
                 Cell(student.HistoryLevel.ToString("0.0"), ValueWidth);
                 Cell(hasReports ? reports[i].LevelGain.ToString("0.00") : "–", ValueWidth);
+                Cell(_gameLoop.Histories[i].MotivationTrend(_trendWeeks).ToString("+0.0;-0.0;0"), WideWidth);
+                Cell(_gameLoop.IsAtRisk(i) ? "DÉCROCHE" : "", WideWidth);
                 GUILayout.EndHorizontal();
             }
         }

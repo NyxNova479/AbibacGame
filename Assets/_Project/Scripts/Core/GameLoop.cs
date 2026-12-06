@@ -6,14 +6,14 @@ using UnityEngine;
 namespace AbibacGame.Core
 {
     /// <summary>
-    /// Point d'entrée de la partie dans la scène : crée le calendrier, les règles et les élèves,
-    /// puis fait avancer le tout une semaine à la fois. C'est le seul endroit qui « branche »
-    /// Core et Simulation ensemble (question 2 du brief de l'étape 3).
+    /// Point d'entrée de la partie dans la scène : crée le calendrier et les élèves à partir des
+    /// StudentDefinition, puis fait avancer le tout une semaine à la fois. C'est le seul endroit qui
+    /// « branche » Core et Simulation ensemble (question 2 du brief de l'étape 3).
     ///
-    /// Ordre d'une semaine : on SIMULE la semaine en cours, puis on AVANCE le calendrier.
-    /// Ainsi la dernière semaine de Terminale est bien simulée avant CycleEnded.
+    /// Ordre d'une semaine : on SIMULE la semaine en cours, on PREND UNE PHOTO de chaque élève,
+    /// puis on AVANCE le calendrier. Ainsi la dernière semaine de Terminale est simulée avant CycleEnded.
     ///
-    /// Astuce : les règles sont recréées à chaque semaine à partir des réglages de l'Inspector.
+    /// Astuce : les règles sont recréées chaque semaine à partir des réglages de l'Inspector.
     /// En Play mode, modifie un réglage et l'effet se voit dès la semaine suivante
     /// (les valeurs reviennent à leur état d'origine en quittant Play).
     /// </summary>
@@ -28,15 +28,26 @@ namespace AbibacGame.Core
         [SerializeField] private ProgressSettings _progressSettings = new ProgressSettings();
         [SerializeField] private MotivationSettings _motivationSettings = new MotivationSettings();
 
-        [Header("Élèves (valeurs de départ)")]
-        [SerializeField] private List<StudentSetup> _students = new List<StudentSetup>();
+        [Header("Décrochage")]
+        [Tooltip("Motivation sous laquelle un élève commence à décrocher.")]
+        [Range(0f, 100f)] [SerializeField] private float _atRiskThreshold = 30f;
+        [Tooltip("Nombre de semaines d'affilée sous le seuil avant l'alerte.")]
+        [Min(1)] [SerializeField] private int _atRiskWeeks = 3;
+
+        [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
+        [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
         private readonly List<StudentState> _studentStates = new List<StudentState>();
         private readonly List<StudyPlan> _plans = new List<StudyPlan>();
+        private readonly List<StudentHistory> _histories = new List<StudentHistory>();
 
         public GameClock Clock { get; private set; }
         public int WeeksPerTerm => _weeksPerTerm;
         public IReadOnlyList<StudentState> Students => _studentStates;
+
+        /// <summary>Historique de chaque élève, dans le même ordre que <see cref="Students"/>.</summary>
+        public IReadOnlyList<StudentHistory> Histories => _histories;
+
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
@@ -46,10 +57,26 @@ namespace AbibacGame.Core
         {
             Clock = new GameClock(_weeksPerTerm, _termsPerYear);
 
-            foreach (StudentSetup setup in _students)
+            foreach (StudentDefinition definition in _students)
             {
-                _studentStates.Add(setup.CreateState());
-                _plans.Add(setup.CreatePlan());
+                if (definition == null)
+                {
+                    Debug.LogWarning("GameLoop : une case vide dans la liste des élèves a été ignorée.", this);
+                    continue;
+                }
+
+                StudentState state = definition.CreateState();
+                var history = new StudentHistory();
+                history.Record(state); // photo de départ, pour que la première tendance ait un point de comparaison
+
+                _studentStates.Add(state);
+                _plans.Add(definition.CreatePlan());
+                _histories.Add(history);
+            }
+
+            if (_studentStates.Count == 0)
+            {
+                Debug.LogWarning("GameLoop : aucun élève. Utilise le menu Abibac > Créer la classe d'exemple.", this);
             }
         }
 
@@ -62,6 +89,11 @@ namespace AbibacGame.Core
             }
 
             LastReports = CreateSimulator().SimulateWeek(_studentStates, _plans);
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                _histories[i].Record(_studentStates[i]);
+            }
+
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek();
         }
@@ -75,26 +107,13 @@ namespace AbibacGame.Core
             }
         }
 
+        /// <summary>Vrai si l'élève d'indice donné est en train de décrocher, selon les réglages de l'Inspector.</summary>
+        public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
+
         // Objets légers : les recréer chaque semaine garantit qu'ils lisent les réglages actuels de l'Inspector.
         private WeekSimulator CreateSimulator() => new WeekSimulator(
             new EffectiveWorkRule(_effectiveWorkSettings),
             new ProgressRule(_progressSettings),
             new MotivationRule(_motivationSettings));
-
-        // Appelée par Unity quand on ajoute le composant (ou via le menu « Reset ») :
-        // remplit une classe d'exemple de 6 élèves aux profils variés.
-        private void Reset()
-        {
-            _students = new List<StudentSetup>
-            {
-                //                name      motiv comp  auto  appart énergie stress all.  hist. h.all h.hist
-                new StudentSetup("Lena",   70f,  65f,  60f,  70f,   80f,    35f,   13f,  12f,  6f,   5f),
-                new StudentSetup("Tom",    40f,  35f,  45f,  60f,   70f,    20f,   8f,   9f,   3f,   3f),
-                new StudentSetup("Inès",   60f,  70f,  50f,  40f,   60f,    65f,   14f,  15f,  8f,   8f),
-                new StudentSetup("Jonas",  55f,  50f,  70f,  55f,   90f,    25f,   11f,  10f,  5f,   4f),
-                new StudentSetup("Chloé",  30f,  30f,  35f,  30f,   40f,    50f,   7f,   8f,   4f,   4f),
-                new StudentSetup("Malik",  50f,  55f,  55f,  75f,   75f,    40f,   10f,  12f,  5f,   6f),
-            };
-        }
     }
 }
