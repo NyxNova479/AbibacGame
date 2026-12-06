@@ -24,20 +24,45 @@ namespace AbibacGame.Core
         // TODO (Mathis) : champs sérialisés. Le premier est donné en exemple.
         [SerializeField] private string _displayName = "Élève";
 
+        [Range(0f, 100f)][SerializeField] private float _motivation = 50f;
+        [Range(0f, 100f)][SerializeField] private float _competence = 50f;
+        [Range(0f, 100f)][SerializeField] private float _autonomy = 50f;
+        [Range(0f, 100f)][SerializeField] private float _belonging = 50f;
+        [Range(0f, 100f)][SerializeField] private float _energy = 80f;
+        [Range(0f, 100f)][SerializeField] private float _stress = 30f;
+
+
+        [Range(0f, 20f)][SerializeField] private float _germanLevel = 10f;
+        [Range(0f, 20f)][SerializeField] private float _historyLevel = 10f;
+
+
+        [Min(0f)][SerializeField] private float _germanHours = 5f;
+        [Min(0f)][SerializeField] private float _historyHours = 5f;
+
         public string DisplayName => _displayName;
 
         /// <summary>Crée un état de simulation NEUF à partir des valeurs de l'asset.</summary>
         public StudentState CreateState()
         {
             // TODO (Mathis)
-            throw new System.NotImplementedException("Exercice 4b : CreateState");
+            return new StudentState(_displayName)
+            {
+                Motivation = _motivation,
+                Competence = _competence,
+                Autonomy = _autonomy,
+                Belonging = _belonging,
+                Energy = _energy,
+                Stress = _stress,
+                GermanLevel = _germanLevel,
+                HistoryLevel = _historyLevel
+            };
         }
 
         /// <summary>Crée le plan de travail hebdomadaire à partir des valeurs de l'asset.</summary>
         public StudyPlan CreatePlan()
         {
             // TODO (Mathis)
-            throw new System.NotImplementedException("Exercice 4b : CreatePlan");
+            return new StudyPlan(_germanHours, _historyHours);
         }
     }
 }
