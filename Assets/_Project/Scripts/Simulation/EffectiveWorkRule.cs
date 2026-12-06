@@ -30,7 +30,7 @@ namespace AbibacGame.Simulation
         /// <summary>Multiplicateur de travail selon le stress (0–100).</summary>
         public float StressFactor(float stress)
         {
-            // TODO (Mathis) : implémenter la courbe décrite plus haut.
+
 
             if (stress < 0 || stress > 100)
             {
@@ -59,13 +59,13 @@ namespace AbibacGame.Simulation
         /// </summary>
         public float Compute(StudentState student, float studyHours)
         {
-            // TODO (Mathis) : valider studyHours, puis combiner heures, motivation, énergie et StressFactor.
+
             if (studyHours < 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(studyHours), "studyHours cannot be negative.");
             }
-            float motivation = Math.Clamp(student.Motivation, 0, 100) / 100f;
-            float energy = Math.Clamp(student.Energy, 0, 100) / 100f;
+            float motivation = student.Motivation / 100f;
+            float energy = student.Energy / 100f;
 
             float effectiveHours = studyHours * motivation * energy * StressFactor(student.Stress);
             return effectiveHours;
