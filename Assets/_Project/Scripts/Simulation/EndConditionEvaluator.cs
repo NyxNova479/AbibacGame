@@ -33,14 +33,67 @@ namespace AbibacGame.Simulation
 
         public GameOutcome EvaluateDuringCycle(int budgetEuros, int initialClassSize, int dropoutCount)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 7b : EvaluateDuringCycle");
+            
+            if (initialClassSize <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(initialClassSize), "Initial class size must be greater than 0.");
+            }
+            if (budgetEuros < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(budgetEuros), "Budget cannot be negative.");
+            }
+            if (dropoutCount < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dropoutCount), "Dropout count cannot be negative.");
+            }
+            if (budgetEuros == 0)
+            {
+                return GameOutcome.DefeatBudget;
+            }
+            float dropoutRatio = (float)dropoutCount / initialClassSize;
+            if (dropoutRatio > _settings.MaxDropoutRatio)
+            {
+                return GameOutcome.DefeatDropouts;
+            }
+            return GameOutcome.InProgress;
         }
 
         public GameOutcome EvaluateFinal(IReadOnlyList<StudentState> remainingStudents, int initialClassSize, AbiturRule abitur)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 7b : EvaluateFinal");
+            
+            if (remainingStudents == null)
+            {
+                throw new ArgumentNullException(nameof(remainingStudents));
+            }
+            if (abitur == null)
+            {
+                throw new ArgumentNullException(nameof(abitur));
+            }
+            if (initialClassSize <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(initialClassSize), "Initial class size must be greater than 0.");
+            }
+            int successCount = 0;
+            float totalMotivation = 0;
+            foreach (var student in remainingStudents)
+            {
+                if (abitur.Passes(student))
+                {
+                    successCount++;
+                }
+                totalMotivation += student.Motivation;
+            }
+            float averageMotivation = remainingStudents.Count > 0 ? totalMotivation / remainingStudents.Count : 0;
+            bool hasEnoughSuccesses = successCount > _settings.VictoryPassRatio * initialClassSize;
+            bool hasEnoughMotivation = averageMotivation >= _settings.VictoryMinAverageMotivation;
+            if (hasEnoughSuccesses && hasEnoughMotivation)
+            {
+                return GameOutcome.Victory;
+            }
+            else
+            {
+                return GameOutcome.EndedWithoutVictory;
+            }
         }
     }
 }
