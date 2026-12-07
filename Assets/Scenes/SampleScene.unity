@@ -351,6 +351,7 @@ GameObject:
   - component: {fileID: 1231116932}
   - component: {fileID: 1231116931}
   - component: {fileID: 1231116930}
+  - component: {fileID: 1231116933}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -371,6 +372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _panelWidth: 640
+  _trendWeeks: 4
 --- !u!114 &1231116931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -398,73 +400,17 @@ MonoBehaviour:
     _lowEnergyThreshold: 30
     _lowEnergyPenaltyPerPoint: 1
     _adjustmentRate: 0.25
+  _atRiskThreshold: 30
+  _atRiskWeeks: 3
+  _seatRows: 3
+  _seatColumns: 4
   _students:
-  - _name: Lena
-    _motivation: 70
-    _competence: 65
-    _autonomy: 60
-    _belonging: 70
-    _energy: 80
-    _stress: 35
-    _germanLevel: 13
-    _historyLevel: 12
-    _germanHours: 6
-    _historyHours: 5
-  - _name: Tom
-    _motivation: 40
-    _competence: 35
-    _autonomy: 45
-    _belonging: 60
-    _energy: 70
-    _stress: 20
-    _germanLevel: 8
-    _historyLevel: 9
-    _germanHours: 3
-    _historyHours: 3
-  - _name: "In\xE8s"
-    _motivation: 60
-    _competence: 70
-    _autonomy: 50
-    _belonging: 40
-    _energy: 60
-    _stress: 65
-    _germanLevel: 14
-    _historyLevel: 15
-    _germanHours: 8
-    _historyHours: 8
-  - _name: Jonas
-    _motivation: 55
-    _competence: 50
-    _autonomy: 70
-    _belonging: 55
-    _energy: 90
-    _stress: 25
-    _germanLevel: 11
-    _historyLevel: 10
-    _germanHours: 5
-    _historyHours: 4
-  - _name: "Chlo\xE9"
-    _motivation: 30
-    _competence: 30
-    _autonomy: 35
-    _belonging: 30
-    _energy: 40
-    _stress: 50
-    _germanLevel: 7
-    _historyLevel: 8
-    _germanHours: 4
-    _historyHours: 4
-  - _name: Malik
-    _motivation: 50
-    _competence: 55
-    _autonomy: 55
-    _belonging: 75
-    _energy: 75
-    _stress: 40
-    _germanLevel: 10
-    _historyLevel: 12
-    _germanHours: 5
-    _historyHours: 6
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!4 &1231116932
 Transform:
   m_ObjectHideFlags: 0
@@ -480,6 +426,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1231116933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ce2ca6b1a6ea7740a743efe5fa712e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _seatSpacing: 1.5
+  _deskSize: {x: 1.1, y: 0.7}
+  _studentSize: {x: 0.5, y: 0.5}
+  _cameraMargin: 1
+  _camera: {fileID: 0}
+  _floorColor: {r: 0.86, g: 0.8, b: 0.68, a: 1}
+  _deskColor: {r: 0.55, g: 0.38, b: 0.24, a: 1}
+  _boardColor: {r: 0.18, g: 0.32, b: 0.24, a: 1}
+  _teacherDeskColor: {r: 0.42, g: 0.27, b: 0.16, a: 1}
+  _lowMotivation: {r: 0.9, g: 0.25, b: 0.25, a: 1}
+  _midMotivation: {r: 0.95, g: 0.8, b: 0.25, a: 1}
+  _highMotivation: {r: 0.3, g: 0.8, b: 0.4, a: 1}
+  _atRiskMarkerColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
