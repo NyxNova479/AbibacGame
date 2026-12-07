@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9becd973307a480f88f6871e53cb8617, type: 3}
+  m_Name: Riehm
+  m_EditorClassIdentifier: 
+  _displayName: "Mme Riehm"
+  _subject: "Littérature allemande, à dimension historique"
+  _energyPerWeek: 10
+  _actions:
+  - {fileID: 11400000, guid: 260f6612a8604d2a978e3990ae69088f, type: 2}
+  - {fileID: 11400000, guid: 78ffb77406514a7ea8865cbb1b4754a3, type: 2}
+  - {fileID: 11400000, guid: 77e899bc44d140abae284a5c0834bdcb, type: 2}
