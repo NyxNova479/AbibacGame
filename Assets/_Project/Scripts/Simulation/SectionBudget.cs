@@ -28,22 +28,41 @@ namespace AbibacGame.Simulation
         /// <summary>Vrai si on peut payer ce coût.</summary>
         public bool CanAfford(int cost)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6a : CanAfford");
+
+            if (cost < 0) throw new ArgumentOutOfRangeException(nameof(cost));
+            if (cost > Euros)
+            {
+                return false;
+            }
+            return true;
         }
 
         /// <summary>Dépense le coût si possible et renvoie vrai ; sinon ne change rien et renvoie faux.</summary>
         public bool TrySpend(int cost)
         {
-            // TODO (Mathis) : réutilise CanAfford.
-            throw new NotImplementedException("Exercice 6a : TrySpend");
+            if (cost < 0) throw new ArgumentOutOfRangeException(nameof(cost));
+            if (cost > Euros)
+            {
+                return false;
+            }
+            if (CanAfford(cost))
+            {
+                Euros -= cost;
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
 
         /// <summary>Ajoute de l'argent (subvention, dotation de début de trimestre).</summary>
         public void Add(int amount)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6a : Add");
+
+            float newAmount = Euros + amount;
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            Euros = (int)newAmount;
         }
     }
 }
