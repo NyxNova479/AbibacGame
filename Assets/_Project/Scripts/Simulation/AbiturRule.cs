@@ -23,14 +23,36 @@ namespace AbibacGame.Simulation
 
         public float ComputeScore(StudentState student)
         {
-            // TODO (Mathis) : student null → ArgumentNullException.
-            throw new NotImplementedException("Exercice 7a : ComputeScore");
+
+            // Si stress bas, la pénalité est nulle. Si stress haut, la pénalité est positive et soustraite de la moyenne des niveaux.
+            if(student == null) throw new ArgumentNullException(nameof(student));
+            float averageLevel = (student.GermanLevel + student.HistoryLevel) / 2.0f;
+            if(student.Stress <= _settings.StressThreshold)
+            {
+                return averageLevel;
+            }
+            else
+            {
+                float stressPenalty = (student.Stress - _settings.StressThreshold) * _settings.StressPenaltyPerPoint;
+                float score = averageLevel - stressPenalty;
+                return Math.Max(score, 0); // La note ne descend jamais sous 0
+            }
         }
 
         public bool Passes(StudentState student)
         {
-            // TODO (Mathis) : réutilise ComputeScore.
-            throw new NotImplementedException("Exercice 7a : Passes");
+
+            if(student == null) throw new ArgumentNullException(nameof(student));
+            float score = ComputeScore(student);
+            
+            if (score >= _settings.PassingScore)
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
     }
 }
