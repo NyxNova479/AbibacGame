@@ -21,8 +21,13 @@ namespace AbibacGame.Simulation
         /// <summary>Modifie compétence, autonomie, appartenance, énergie et stress de l'élève.</summary>
         public void ApplyToStudent(StudentState student, TeacherActionEffect effect, float efficiency)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6b : ApplyToStudent");
+            if (student == null) throw new ArgumentNullException(nameof(student));
+            if (efficiency < 0) throw new ArgumentOutOfRangeException(nameof(efficiency));
+            student.Competence += effect.CompetenceDelta * efficiency;
+            student.Autonomy += effect.AutonomyDelta * efficiency;
+            student.Belonging += effect.BelongingDelta * efficiency;
+            student.Energy += effect.EnergyDelta * efficiency;
+            student.Stress += effect.StressDelta * efficiency;
         }
 
         /// <summary>
@@ -31,8 +36,13 @@ namespace AbibacGame.Simulation
         /// </summary>
         public StudyPlan ExtendPlan(StudyPlan plan, TeacherActionEffect effect, float efficiency)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6b : ExtendPlan");
+
+            if (efficiency < 0) throw new ArgumentOutOfRangeException(nameof(efficiency));
+
+            return new StudyPlan(
+                germanHours: plan.GermanHours + effect.GermanHours * efficiency,
+                historyHours: plan.HistoryHours + effect.HistoryHours * efficiency
+            );
         }
     }
 }

@@ -31,14 +31,27 @@ namespace AbibacGame.Simulation
         /// <summary>Planifie une action si le prof a assez d'énergie ET la section assez d'argent.</summary>
         public bool TryPlan(int energyCost, int euroCost, SectionBudget budget)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6c : TryPlan");
+            
+            if (energyCost < 0) throw new ArgumentOutOfRangeException(nameof(energyCost));
+            if (euroCost < 0) throw new ArgumentOutOfRangeException(nameof(euroCost));
+            if (budget == null) throw new ArgumentNullException(nameof(budget));
+            // Vérifie si le prof a assez d'énergie et si le budget peut couvrir le coût en euros
+            if (RemainingEnergy >= energyCost && budget.CanAfford(euroCost))
+            {
+                // Dépense l'énergie et l'argent
+                RemainingEnergy -= energyCost;
+                budget.TrySpend(euroCost);
+                return true;
+            }
+            // Si l'une des conditions n'est pas remplie, ne dépense rien et retourne false
+            return false;
         }
 
         public void StartNewWeek()
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 6c : StartNewWeek");
+            
+            RemainingEnergy = EnergyPerWeek;
+
         }
     }
 }
