@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e2ea79010924611aa984d1307124ca1, type: 3}
+  m_Name: Riehm_TheatreEnClasse
+  m_EditorClassIdentifier: 
+  _displayName: "Théâtre en classe"
+  _description: "On joue une scène de l'œuvre étudiée : on rit, on ose parler."
+  _energyCost: 5
+  _euroCost: 80
+  _competenceDelta: 0
+  _autonomyDelta: 2
+  _belongingDelta: 6
+  _energyDelta: -3
+  _stressDelta: -2
+  _germanHours: 1
+  _historyHours: 0

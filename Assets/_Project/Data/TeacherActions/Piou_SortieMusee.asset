@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e2ea79010924611aa984d1307124ca1, type: 3}
+  m_Name: Piou_SortieMusee
+  m_EditorClassIdentifier: 
+  _displayName: "Sortie au musée"
+  _description: "Une journée au musée d'histoire : on voit enfin ce dont parlent les cours."
+  _energyCost: 5
+  _euroCost: 150
+  _competenceDelta: 0
+  _autonomyDelta: 3
+  _belongingDelta: 6
+  _energyDelta: -3
+  _stressDelta: -3
+  _germanHours: 0.5
+  _historyHours: 1
