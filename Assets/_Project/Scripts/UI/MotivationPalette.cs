@@ -17,8 +17,37 @@ namespace AbibacGame.UI
     {
         public static Color Evaluate(float motivation, Color low, Color mid, Color high)
         {
-            // TODO (Mathis)
-            throw new System.NotImplementedException("Exercice 5b : Evaluate");
+
+            if (motivation == 0)
+            {
+                return low;
+            }
+            else if (motivation == 50)
+            {
+                return mid;
+            }
+            else if (motivation == 100)
+            {
+                return high;
+            }
+            else if (motivation < 0)
+            {
+                return low;
+            }
+            else if (motivation > 100)
+            {
+                return high;
+            }
+            else if (motivation < 50)
+            {
+                float t = motivation / 50f;
+                return Color.Lerp(low, mid, t);
+            }
+            else // motivation > 50
+            {
+                float t = (motivation - 50f) / 50f;
+                return Color.Lerp(mid, high, t);
+            }
         }
     }
 }
