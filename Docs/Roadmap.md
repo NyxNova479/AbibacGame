@@ -31,8 +31,8 @@ Règles :
 | 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | Fait |
 | 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
-| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | En cours (exercice 5 + vue `ClassroomView`) |
-| 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette | À venir |
+| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | Fait |
+| 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | En cours (exercice 6) |
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette | À venir |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
@@ -80,3 +80,14 @@ Branche `exercice-4`, puis PR.
 - Ensuite (plomberie, Claude) : la vue top-down, avec des carrés pixel art aux places du plan, colorés selon la motivation, et une Pixel Perfect Camera.
 
 Branche `exercice-5`, puis PR.
+
+## Exercice 6 : budget, actions des profs et énergie
+
+Le cœur du « Game Dev Simulator » : l'argent de la section passe par les profs pour arriver aux élèves.
+
+- **6a, `SectionBudget`** : le budget en euros entiers. Échauffement : `CanAfford`, `TrySpend` (ne dépense rien si ça ne suffit pas), `Add`. Tests `SectionBudgetTests`.
+- **6b, `TeacherActionRule`** : appliquer l'effet d'une action (`TeacherActionEffect`, déjà écrit) à un élève, multiplié par une efficacité, et ajouter ses heures de travail au `StudyPlan`. Tests `TeacherActionRuleTests`.
+- **6c, `TeacherWeek`** : l'énergie hebdomadaire d'un prof. `TryPlan` doit être **atomique** : on paie l'énergie et les euros, ou rien du tout. Tests `TeacherWeekTests`.
+- Ensuite (plomberie, Claude) : les ScriptableObjects `TeacherDefinition` et `TeacherActionDefinition` pour Mme Piou, Mme Riehm et M. Griek, le branchement dans le `GameLoop` et un panneau de planning.
+
+Filtre le Test Runner sur la catégorie `Exercice6`. Branche `exercice-6`, puis PR.
