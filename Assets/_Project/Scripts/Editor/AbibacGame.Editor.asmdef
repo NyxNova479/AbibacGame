@@ -2,7 +2,8 @@
     "name": "AbibacGame.Editor",
     "rootNamespace": "AbibacGame.Editor",
     "references": [
-        "AbibacGame.Core"
+        "AbibacGame.Core",
+        "AbibacGame.UI"
     ],
     "includePlatforms": [
         "Editor"

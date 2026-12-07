@@ -18,6 +18,7 @@ namespace AbibacGame.Editor
         private const string DataFolder = "Assets/_Project/Data";
         private const string StudentsFolder = DataFolder + "/Students";
         private const string TeachersFolder = DataFolder + "/Teachers";
+        private const string SpritesFolder = "Assets/_Project/Art/Sprites";
 
         private static readonly Profile[] Profiles =
         {
@@ -53,12 +54,14 @@ namespace AbibacGame.Editor
                 definitions.Add(definition);
             }
 
+            AssignTeacherSprites();
             AssetDatabase.SaveAssets();
 
             GameLoop gameLoop = Selection.activeGameObject != null ? Selection.activeGameObject.GetComponent<GameLoop>() : null;
             if (gameLoop != null)
             {
                 AssignToGameLoop(gameLoop, definitions);
+                AssignClassroomSprites(gameLoop.gameObject);
             }
 
             string assignMessage = gameLoop != null
@@ -93,6 +96,47 @@ namespace AbibacGame.Editor
 
             serialized.ApplyModifiedProperties(); // avec Undo : Ctrl+Z annule le branchement
         }
+
+        // Convention de nommage : l'asset de prof « Piou » utilise le sprite « TeacherPiou ».
+        // Un sprite déjà choisi à la main n'est pas remplacé.
+        private static void AssignTeacherSprites()
+        {
+            foreach (TeacherDefinition teacher in LoadTeachers())
+            {
+                var serialized = new SerializedObject(teacher);
+                SerializedProperty sprite = FindOrThrow(serialized, "_sprite");
+                if (sprite.objectReferenceValue == null)
+                {
+                    sprite.objectReferenceValue = LoadSprite("Teacher" + teacher.name);
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+        }
+
+        // Branche les sprites d'Art/Sprites sur la ClassroomView de l'objet sélectionné, si elle existe.
+        private static void AssignClassroomSprites(GameObject target)
+        {
+            var view = target.GetComponent<AbibacGame.UI.ClassroomView>();
+            if (view == null)
+            {
+                return;
+            }
+
+            var serialized = new SerializedObject(view);
+            FindOrThrow(serialized, "_studentSprite").objectReferenceValue = LoadSprite("Student");
+            FindOrThrow(serialized, "_deskSprite").objectReferenceValue = LoadSprite("Desk");
+            FindOrThrow(serialized, "_teacherDeskSprite").objectReferenceValue = LoadSprite("TeacherDesk");
+            FindOrThrow(serialized, "_boardSprite").objectReferenceValue = LoadSprite("Board");
+            FindOrThrow(serialized, "_doorSprite").objectReferenceValue = LoadSprite("Door");
+            FindOrThrow(serialized, "_historyRoom._floor").objectReferenceValue = LoadSprite("FloorHistory");
+            FindOrThrow(serialized, "_historyRoom._poster").objectReferenceValue = LoadSprite("PosterHistory");
+            FindOrThrow(serialized, "_literatureRoom._floor").objectReferenceValue = LoadSprite("FloorLiterature");
+            FindOrThrow(serialized, "_literatureRoom._poster").objectReferenceValue = LoadSprite("PosterLiterature");
+            serialized.ApplyModifiedProperties();
+        }
+
+        private static Sprite LoadSprite(string name) =>
+            AssetDatabase.LoadAssetAtPath<Sprite>($"{SpritesFolder}/{name}.png");
 
         private static List<TeacherDefinition> LoadTeachers()
         {

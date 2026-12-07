@@ -19,3 +19,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ecd648a176c841bd8f64df2f0374178c, type: 2}
   - {fileID: 11400000, guid: 248cfea3c6304dc2b1474ae8ce2bf1f8, type: 2}
   - {fileID: 11400000, guid: daa2708ac50d4e839aedc8574caf4b7d, type: 2}
+  _room: 0
+  _sprite: {fileID: 0}

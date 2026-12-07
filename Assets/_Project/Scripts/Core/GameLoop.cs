@@ -17,6 +17,8 @@ namespace AbibacGame.Core
     /// En Play mode, modifie un réglage et l'effet se voit dès la semaine suivante
     /// (les valeurs reviennent à leur état d'origine en quittant Play).
     /// </summary>
+    // Awake du GameLoop avant celui des vues : elles peuvent lire élèves et plan de classe dès leur Awake.
+    [DefaultExecutionOrder(-100)]
     public sealed class GameLoop : MonoBehaviour
     {
         [Header("Calendrier")]
