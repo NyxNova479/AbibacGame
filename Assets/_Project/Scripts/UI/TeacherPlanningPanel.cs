@@ -71,7 +71,7 @@ namespace AbibacGame.UI
                 }
 
                 bool affordable = week.RemainingEnergy >= action.EnergyCost && _gameLoop.Budget.CanAfford(action.EuroCost);
-                GUI.enabled = affordable && !_gameLoop.Clock.IsCycleOver;
+                GUI.enabled = affordable && !_gameLoop.Clock.IsCycleOver && !_gameLoop.IsGameOver;
                 var content = new GUIContent(
                     $"{action.DisplayName}  ({action.EnergyCost} énergie, {action.EuroCost} €)", action.Description);
                 if (GUILayout.Button(content))

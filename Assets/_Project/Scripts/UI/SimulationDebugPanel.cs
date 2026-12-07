@@ -80,7 +80,7 @@ namespace AbibacGame.UI
                 : $"{clock.Year}, trimestre {clock.Term}, semaine {clock.Week}";
             GUILayout.Label(date);
 
-            GUI.enabled = !clock.IsCycleOver;
+            GUI.enabled = !clock.IsCycleOver && !_gameLoop.IsGameOver;
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Semaine suivante"))
             {
@@ -139,7 +139,7 @@ namespace AbibacGame.UI
                 Cell(student.HistoryLevel.ToString("0.0"), ValueWidth);
                 Cell(hasReports ? reports[i].LevelGain.ToString("0.00") : "–", ValueWidth);
                 Cell(_gameLoop.Histories[i].MotivationTrend(_trendWeeks).ToString("+0.0;-0.0;0"), WideWidth);
-                Cell(_gameLoop.IsAtRisk(i) ? "DÉCROCHE" : "", WideWidth);
+                Cell(_gameLoop.HasLeft(i) ? "PARTI" : _gameLoop.IsAtRisk(i) ? "DÉCROCHE" : "", WideWidth);
                 GUILayout.EndHorizontal();
             }
         }

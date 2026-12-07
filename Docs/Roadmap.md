@@ -33,7 +33,7 @@ Règles :
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | Fait |
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | Fait |
-| 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | En cours (exercice 7) |
+| 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | Fait : **proto jouable** |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -59,9 +59,10 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
 3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel`.
 4. Objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`) et les 3 profs (`Data/Teachers`) sont branchés sur le `GameLoop`.
-5. *Add Component* : `ClassroomView` (vue top-down de la salle) et `TeacherPlanningPanel` (planning des profs, à droite).
+5. *Add Component* : `ClassroomView` (vue top-down de la salle), `TeacherPlanningPanel` (planning des profs, à droite) et `GameOverPanel` (écran de fin).
 6. Play. Dans le panneau de droite, clique sur des actions de profs pour la semaine, puis « Semaine suivante » (ou « +12 semaines »).
-7. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
+7. La partie se termine par une défaite (budget à 0 ou plus d'un tiers de décrochés, jugés en fin de trimestre) ou, après la Terminale, par l'Abitur. Un élève sous le seuil de motivation 3 semaines déclenche l'alerte, 6 semaines et il quitte la section.
+8. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
 
 Dans la vue de classe, chaque élève est un carré coloré par sa motivation (rouge → jaune → vert, grâce à `MotivationPalette`) ; un petit carré rouge au-dessus de sa tête signale qu'il décroche. La taille de la salle se règle dans le `GameLoop` (*Salle de classe*), la disposition et les couleurs dans `ClassroomView`.
 
