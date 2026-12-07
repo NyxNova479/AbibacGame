@@ -18,26 +18,19 @@ namespace AbibacGame.UI
         public static Color Evaluate(float motivation, Color low, Color mid, Color high)
         {
 
-            if (motivation == 0)
+            if (motivation <= 0)
             {
                 return low;
             }
-            else if (motivation == 50)
+            else if (motivation <= 50)
             {
                 return mid;
             }
-            else if (motivation == 100)
+            else if (motivation >= 100)
             {
                 return high;
             }
-            else if (motivation < 0)
-            {
-                return low;
-            }
-            else if (motivation > 100)
-            {
-                return high;
-            }
+
             else if (motivation < 50)
             {
                 float t = motivation / 50f;

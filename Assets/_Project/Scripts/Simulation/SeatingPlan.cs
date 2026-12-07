@@ -19,8 +19,8 @@ namespace AbibacGame.Simulation
     public sealed class SeatingPlan
     {
 
-        private Dictionary<int, Seat> _studentToSeat = new Dictionary<int, Seat>();
-        private Dictionary<Seat, int> _seatToStudent = new Dictionary<Seat, int>();
+        private readonly Dictionary<int, Seat> _studentToSeat = new Dictionary<int, Seat>();
+        private readonly Dictionary<Seat, int> _seatToStudent = new Dictionary<Seat, int>();
 
         public SeatingPlan(int rows, int columns)
         {
