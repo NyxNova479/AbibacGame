@@ -34,6 +34,7 @@ Règles :
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | Fait |
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | Fait |
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | Fait : **proto jouable** |
+| 6c | Vie de classe : sprites provisoires, profs affichés qui font cours et circulent, élèves qui entrent, changement de salle histoire ↔ littérature | Machine à états, interpolation le long d'un trajet, séparation logique / affichage | Squelette + plomberie | En cours (exercice 8) |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -102,3 +103,13 @@ Dernier exercice avant le proto jouable. Conditions fixées dans le GDD, section
 - Ensuite (plomberie, Claude) : les élèves qui décrochent quittent vraiment la classe, l'évaluation à chaque fin de trimestre et à la fin du cycle, et un écran de fin.
 
 Filtre le Test Runner sur la catégorie `Exercice7`. Branche `exercice-7`, puis PR.
+
+## Exercice 8 : la ronde et le cerveau du prof (vie de classe)
+
+Choisi par Mathis après le proto : rendre la classe vivante. Ces deux classes sont de la logique d'affichage, mais en C# pur, donc testables.
+
+- **8a, `PatrolRoute`** (`UI/`) : une boucle de points de passage ; `Evaluate(distance)` donne la position du prof après avoir marché cette distance. Interpolation segment par segment, comme `StressFactor` mais en 2D. Tests `PatrolRouteTests`.
+- **8b, `TeacherBrain`** (`UI/`) : ta première **machine à états** : dehors → entre → au tableau ⇄ fait sa ronde → sort. Tests `TeacherBrainTests`.
+- Ensuite (plomberie, Claude) : sprites provisoires, prof affiché qui suit son cerveau et sa ronde, cours qui s'enchaînent selon le planning avec changement de salle, élèves qui entrent.
+
+Filtre le Test Runner sur la catégorie `Exercice8`. Branche `exercice-8`, puis PR.
