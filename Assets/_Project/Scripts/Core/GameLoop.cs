@@ -34,6 +34,12 @@ namespace AbibacGame.Core
         [Tooltip("Nombre de semaines d'affilée sous le seuil avant l'alerte.")]
         [Min(1)] [SerializeField] private int _atRiskWeeks = 3;
 
+        [Header("Salle de classe")]
+        [Tooltip("Rangées de tables, de l'avant (0, près du tableau) vers le fond.")]
+        [Min(1)] [SerializeField] private int _seatRows = 3;
+        [Tooltip("Tables par rangée, de gauche à droite.")]
+        [Min(1)] [SerializeField] private int _seatColumns = 4;
+
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
@@ -42,6 +48,9 @@ namespace AbibacGame.Core
         private readonly List<StudentHistory> _histories = new List<StudentHistory>();
 
         public GameClock Clock { get; private set; }
+
+        /// <summary>Plan de classe : qui est assis où. Les indices sont ceux de <see cref="Students"/>.</summary>
+        public SeatingPlan Seating { get; private set; }
         public int WeeksPerTerm => _weeksPerTerm;
         public IReadOnlyList<StudentState> Students => _studentStates;
 
@@ -78,6 +87,8 @@ namespace AbibacGame.Core
             {
                 Debug.LogWarning("GameLoop : aucun élève. Utilise le menu Abibac > Créer la classe d'exemple.", this);
             }
+
+            Seating = CreateDefaultSeating();
         }
 
         /// <summary>Simule la semaine en cours puis passe à la suivante. Sans effet si le cycle est fini.</summary>
@@ -109,6 +120,28 @@ namespace AbibacGame.Core
 
         /// <summary>Vrai si l'élève d'indice donné est en train de décrocher, selon les réglages de l'Inspector.</summary>
         public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
+
+        // Placement par défaut : on remplit les rangées une à une, de l'avant vers le fond, de gauche à droite.
+        // Plus tard, le joueur pourra déplacer les élèves (SeatingPlan.Assign) pour jouer sur les voisinages.
+        private SeatingPlan CreateDefaultSeating()
+        {
+            var seating = new SeatingPlan(_seatRows, _seatColumns);
+            int seatCount = _seatRows * _seatColumns;
+
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (i >= seatCount)
+                {
+                    Debug.LogWarning($"GameLoop : {_studentStates.Count} élèves pour {seatCount} places. " +
+                                     "Les élèves en trop ne sont pas assis : agrandis la salle.", this);
+                    break;
+                }
+
+                seating.Assign(i, new Seat(i / _seatColumns, i % _seatColumns));
+            }
+
+            return seating;
+        }
 
         // Objets légers : les recréer chaque semaine garantit qu'ils lisent les réglages actuels de l'Inspector.
         private WeekSimulator CreateSimulator() => new WeekSimulator(
