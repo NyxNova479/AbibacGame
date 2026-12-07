@@ -353,6 +353,7 @@ GameObject:
   - component: {fileID: 1231116934}
   - component: {fileID: 1231116933}
   - component: {fileID: 1231116936}
+  - component: {fileID: 1231116937}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -443,10 +444,20 @@ MonoBehaviour:
     _adjustmentRate: 0.25
   _atRiskThreshold: 30
   _atRiskWeeks: 3
+  _dropoutWeeks: 6
   _seatRows: 3
   _seatColumns: 4
   _initialBudget: 1000
   _termGrant: 600
+  _weeklyRunningCost: 40
+  _abiturSettings:
+    _passingScore: 10
+    _stressThreshold: 60
+    _stressPenaltyPerPoint: 0.05
+  _endConditionSettings:
+    _victoryPassRatio: 0.5
+    _victoryMinAverageMotivation: 60
+    _maxDropoutRatio: 0.33333334
   _teachers:
   - {fileID: 11400000, guid: d8d04121d8e8419280ecb97d8c1bce79, type: 2}
   - {fileID: 11400000, guid: 59eae2676ab748eeb96401cca51b3e6c, type: 2}
@@ -471,6 +482,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _panelWidth: 360
+--- !u!114 &1231116937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54ca5da848362f541a9fcc23e4c54705, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _size: {x: 560, y: 420}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
