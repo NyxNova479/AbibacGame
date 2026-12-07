@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f095d21db36d1fd4d8cdf452a2fd3762, type: 3}
+  m_Name: Chloe
+  m_EditorClassIdentifier: 
+  _displayName: Chloe
+  _motivation: 30
+  _competence: 30
+  _autonomy: 35
+  _belonging: 30
+  _energy: 40
+  _stress: 50
+  _germanLevel: 7
+  _historyLevel: 8
+  _germanHours: 4
+  _historyHours: 4
