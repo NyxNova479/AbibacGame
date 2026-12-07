@@ -17,6 +17,7 @@ namespace AbibacGame.Editor
     {
         private const string DataFolder = "Assets/_Project/Data";
         private const string StudentsFolder = DataFolder + "/Students";
+        private const string TeachersFolder = DataFolder + "/Teachers";
 
         private static readonly Profile[] Profiles =
         {
@@ -86,14 +87,36 @@ namespace AbibacGame.Editor
         private static void AssignToGameLoop(GameLoop gameLoop, IReadOnlyList<StudentDefinition> definitions)
         {
             var serialized = new SerializedObject(gameLoop);
-            SerializedProperty list = FindOrThrow(serialized, "_students");
-            list.arraySize = definitions.Count;
-            for (int i = 0; i < definitions.Count; i++)
-            {
-                list.GetArrayElementAtIndex(i).objectReferenceValue = definitions[i];
-            }
+            SetList(FindOrThrow(serialized, "_students"), definitions);
+            // Les profs ne sont pas créés par ce menu (assets versionnés dans Data/Teachers) : on branche ceux qui existent.
+            SetList(FindOrThrow(serialized, "_teachers"), LoadTeachers());
 
             serialized.ApplyModifiedProperties(); // avec Undo : Ctrl+Z annule le branchement
+        }
+
+        private static List<TeacherDefinition> LoadTeachers()
+        {
+            var teachers = new List<TeacherDefinition>();
+            if (!AssetDatabase.IsValidFolder(TeachersFolder))
+            {
+                return teachers;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:TeacherDefinition", new[] { TeachersFolder }))
+            {
+                teachers.Add(AssetDatabase.LoadAssetAtPath<TeacherDefinition>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
+            return teachers;
+        }
+
+        private static void SetList<T>(SerializedProperty list, IReadOnlyList<T> items) where T : Object
+        {
+            list.arraySize = items.Count;
+            for (int i = 0; i < items.Count; i++)
+            {
+                list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+            }
         }
 
         private static void SetFloat(SerializedObject serialized, string field, float value) =>

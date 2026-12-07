@@ -40,12 +40,24 @@ namespace AbibacGame.Core
         [Tooltip("Tables par rangée, de gauche à droite.")]
         [Min(1)] [SerializeField] private int _seatColumns = 4;
 
+        [Header("Section (budget en euros)")]
+        [Min(0)] [SerializeField] private int _initialBudget = 1000;
+        [Tooltip("Dotation reçue à chaque fin de trimestre. Provisoire : plus tard, elle dépendra des résultats.")]
+        [Min(0)] [SerializeField] private int _termGrant = 600;
+
+        [Header("Profs (menu Abibac > Créer la classe d'exemple)")]
+        [SerializeField] private List<TeacherDefinition> _teachers = new List<TeacherDefinition>();
+
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
         private readonly List<StudentState> _studentStates = new List<StudentState>();
         private readonly List<StudyPlan> _plans = new List<StudyPlan>();
         private readonly List<StudentHistory> _histories = new List<StudentHistory>();
+        private readonly List<TeacherDefinition> _validTeachers = new List<TeacherDefinition>();
+        private readonly List<TeacherWeek> _teacherWeeks = new List<TeacherWeek>();
+        private readonly List<List<TeacherActionDefinition>> _plannedActions = new List<List<TeacherActionDefinition>>();
+        private readonly TeacherActionRule _teacherActionRule = new TeacherActionRule();
 
         public GameClock Clock { get; private set; }
 
@@ -57,14 +69,40 @@ namespace AbibacGame.Core
         /// <summary>Historique de chaque élève, dans le même ordre que <see cref="Students"/>.</summary>
         public IReadOnlyList<StudentHistory> Histories => _histories;
 
+        public SectionBudget Budget { get; private set; }
+
+        /// <summary>Profs valides (cases vides ignorées), dans le même ordre que <see cref="TeacherWeeks"/>.</summary>
+        public IReadOnlyList<TeacherDefinition> Teachers => _validTeachers;
+
+        /// <summary>Énergie restante de chaque prof cette semaine.</summary>
+        public IReadOnlyList<TeacherWeek> TeacherWeeks => _teacherWeeks;
+
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
         public event Action<IReadOnlyList<StudentWeekReport>> WeekSimulated;
 
+        /// <summary>Une action vient d'être planifiée (budget et énergie ont changé).</summary>
+        public event Action PlanningChanged;
+
         private void Awake()
         {
             Clock = new GameClock(_weeksPerTerm, _termsPerYear);
+            Budget = new SectionBudget(_initialBudget);
+            Clock.TermEnded += HandleTermEnded;
+
+            foreach (TeacherDefinition teacher in _teachers)
+            {
+                if (teacher == null)
+                {
+                    Debug.LogWarning("GameLoop : une case vide dans la liste des profs a été ignorée.", this);
+                    continue;
+                }
+
+                _validTeachers.Add(teacher);
+                _teacherWeeks.Add(teacher.CreateWeek());
+                _plannedActions.Add(new List<TeacherActionDefinition>());
+            }
 
             foreach (StudentDefinition definition in _students)
             {
@@ -99,14 +137,41 @@ namespace AbibacGame.Core
                 return;
             }
 
-            LastReports = CreateSimulator().SimulateWeek(_studentStates, _plans);
+            LastReports = CreateSimulator().SimulateWeek(_studentStates, ApplyPlannedActions());
             for (int i = 0; i < _studentStates.Count; i++)
             {
                 _histories[i].Record(_studentStates[i]);
             }
 
+            StartNewTeacherWeek();
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek();
+        }
+
+        /// <summary>Actions déjà planifiées cette semaine par le prof d'indice donné.</summary>
+        public IReadOnlyList<TeacherActionDefinition> PlannedActions(int teacherIndex) => _plannedActions[teacherIndex];
+
+        /// <summary>
+        /// Planifie une action pour la semaine en cours : le prof paie l'énergie, la section paie les euros
+        /// (TeacherWeek.TryPlan, atomique). Renvoie faux si c'est impossible, sans rien changer.
+        /// Une même action peut être planifiée plusieurs fois : ses effets s'additionnent.
+        /// </summary>
+        public bool TryPlanAction(int teacherIndex, TeacherActionDefinition action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            if (Clock.IsCycleOver)
+            {
+                return false;
+            }
+
+            if (!_teacherWeeks[teacherIndex].TryPlan(action.EnergyCost, action.EuroCost, Budget))
+            {
+                return false;
+            }
+
+            _plannedActions[teacherIndex].Add(action);
+            PlanningChanged?.Invoke();
+            return true;
         }
 
         /// <summary>Enchaîne plusieurs semaines (pratique pour tester un trimestre d'un coup).</summary>
@@ -120,6 +185,45 @@ namespace AbibacGame.Core
 
         /// <summary>Vrai si l'élève d'indice donné est en train de décrocher, selon les réglages de l'Inspector.</summary>
         public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
+
+        // Applique les actions planifiées de tous les profs à chaque élève (classe entière, efficacité 1 pour l'instant :
+        // le mini-exercice d'allemand et la relation prof-élève la feront varier plus tard).
+        // Les besoins changent AVANT la simulation, donc la motivation réagit dès cette semaine.
+        // Renvoie les plans de la semaine : plan de base de l'élève + heures apportées par les actions.
+        private List<StudyPlan> ApplyPlannedActions()
+        {
+            const float efficiency = 1f;
+            var weekPlans = new List<StudyPlan>(_plans.Count);
+
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                StudyPlan plan = _plans[i];
+                foreach (List<TeacherActionDefinition> actions in _plannedActions)
+                {
+                    foreach (TeacherActionDefinition action in actions)
+                    {
+                        TeacherActionEffect effect = action.CreateEffect();
+                        _teacherActionRule.ApplyToStudent(_studentStates[i], effect, efficiency);
+                        plan = _teacherActionRule.ExtendPlan(plan, effect, efficiency);
+                    }
+                }
+
+                weekPlans.Add(plan);
+            }
+
+            return weekPlans;
+        }
+
+        private void StartNewTeacherWeek()
+        {
+            for (int t = 0; t < _teacherWeeks.Count; t++)
+            {
+                _teacherWeeks[t].StartNewWeek();
+                _plannedActions[t].Clear();
+            }
+        }
+
+        private void HandleTermEnded(int term) => Budget.Add(_termGrant);
 
         // Placement par défaut : on remplit les rangées une à une, de l'avant vers le fond, de gauche à droite.
         // Plus tard, le joueur pourra déplacer les élèves (SeatingPlan.Assign) pour jouer sur les voisinages.
