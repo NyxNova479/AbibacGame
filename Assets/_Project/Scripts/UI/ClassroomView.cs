@@ -97,6 +97,14 @@ namespace AbibacGame.UI
                     continue; // élève sans place : rien à dessiner
                 }
 
+                // Élève parti : sa table reste vide.
+                bool hasLeft = _gameLoop.HasLeft(i);
+                _studentRenderers[i].gameObject.SetActive(!hasLeft);
+                if (hasLeft)
+                {
+                    continue;
+                }
+
                 _studentRenderers[i].color = MotivationPalette.Evaluate(
                     students[i].Motivation, _lowMotivation, _midMotivation, _highMotivation);
                 _atRiskMarkers[i].SetActive(_gameLoop.IsAtRisk(i));

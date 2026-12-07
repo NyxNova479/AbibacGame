@@ -33,6 +33,9 @@ namespace AbibacGame.Core
         [Range(0f, 100f)] [SerializeField] private float _atRiskThreshold = 30f;
         [Tooltip("Nombre de semaines d'affilée sous le seuil avant l'alerte.")]
         [Min(1)] [SerializeField] private int _atRiskWeeks = 3;
+        [Tooltip("Nombre de semaines d'affilée sous le seuil avant que l'élève quitte la section. " +
+                 "Plus grand que l'alerte : le joueur a le temps de réagir.")]
+        [Min(1)] [SerializeField] private int _dropoutWeeks = 6;
 
         [Header("Salle de classe")]
         [Tooltip("Rangées de tables, de l'avant (0, près du tableau) vers le fond.")]
@@ -44,6 +47,12 @@ namespace AbibacGame.Core
         [Min(0)] [SerializeField] private int _initialBudget = 1000;
         [Tooltip("Dotation reçue à chaque fin de trimestre. Provisoire : plus tard, elle dépendra des résultats.")]
         [Min(0)] [SerializeField] private int _termGrant = 600;
+        [Tooltip("Frais de fonctionnement payés chaque semaine. C'est eux qui peuvent vider le budget.")]
+        [Min(0)] [SerializeField] private int _weeklyRunningCost = 40;
+
+        [Header("Fin de partie")]
+        [SerializeField] private AbiturSettings _abiturSettings = new AbiturSettings();
+        [SerializeField] private EndConditionSettings _endConditionSettings = new EndConditionSettings();
 
         [Header("Profs (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<TeacherDefinition> _teachers = new List<TeacherDefinition>();
@@ -58,6 +67,7 @@ namespace AbibacGame.Core
         private readonly List<TeacherWeek> _teacherWeeks = new List<TeacherWeek>();
         private readonly List<List<TeacherActionDefinition>> _plannedActions = new List<List<TeacherActionDefinition>>();
         private readonly TeacherActionRule _teacherActionRule = new TeacherActionRule();
+        private readonly List<bool> _hasLeft = new List<bool>();
 
         public GameClock Clock { get; private set; }
 
@@ -85,11 +95,33 @@ namespace AbibacGame.Core
         /// <summary>Une action vient d'être planifiée (budget et énergie ont changé).</summary>
         public event Action PlanningChanged;
 
+        /// <summary>Un élève vient de quitter la section (indice dans <see cref="Students"/>).</summary>
+        public event Action<int> StudentLeft;
+
+        /// <summary>La partie vient de se terminer (victoire, fin sans victoire ou défaite).</summary>
+        public event Action<GameOutcome> GameEnded;
+
+        public GameOutcome Outcome { get; private set; } = GameOutcome.InProgress;
+        public bool IsGameOver => Outcome != GameOutcome.InProgress;
+
+        /// <summary>Nombre d'élèves qui ont quitté la section.</summary>
+        public int DropoutCount { get; private set; }
+
+        /// <summary>Vrai si l'élève a quitté la section : il ne compte plus, et la vue le cache.</summary>
+        public bool HasLeft(int studentIndex) => _hasLeft[studentIndex];
+
+        /// <summary>Note de l'élève à l'Abitur (sur 20), avec les réglages actuels. Utile pour l'écran de fin.</summary>
+        public float AbiturScore(int studentIndex) => new AbiturRule(_abiturSettings).ComputeScore(_studentStates[studentIndex]);
+
+        /// <summary>Vrai si l'élève réussit l'Abitur avec ses niveaux actuels.</summary>
+        public bool PassesAbitur(int studentIndex) => new AbiturRule(_abiturSettings).Passes(_studentStates[studentIndex]);
+
         private void Awake()
         {
             Clock = new GameClock(_weeksPerTerm, _termsPerYear);
             Budget = new SectionBudget(_initialBudget);
             Clock.TermEnded += HandleTermEnded;
+            Clock.CycleEnded += HandleCycleEnded;
 
             foreach (TeacherDefinition teacher in _teachers)
             {
@@ -119,6 +151,7 @@ namespace AbibacGame.Core
                 _studentStates.Add(state);
                 _plans.Add(definition.CreatePlan());
                 _histories.Add(history);
+                _hasLeft.Add(false);
             }
 
             if (_studentStates.Count == 0)
@@ -129,10 +162,10 @@ namespace AbibacGame.Core
             Seating = CreateDefaultSeating();
         }
 
-        /// <summary>Simule la semaine en cours puis passe à la suivante. Sans effet si le cycle est fini.</summary>
+        /// <summary>Simule la semaine en cours puis passe à la suivante. Sans effet si la partie est finie.</summary>
         public void NextWeek()
         {
-            if (Clock.IsCycleOver)
+            if (Clock.IsCycleOver || IsGameOver)
             {
                 return;
             }
@@ -143,9 +176,11 @@ namespace AbibacGame.Core
                 _histories[i].Record(_studentStates[i]);
             }
 
+            PayRunningCosts();
+            CheckDropouts();
             StartNewTeacherWeek();
             WeekSimulated?.Invoke(LastReports);
-            Clock.AdvanceWeek();
+            Clock.AdvanceWeek(); // peut déclencher TermEnded / CycleEnded, donc l'évaluation de fin
         }
 
         /// <summary>Actions déjà planifiées cette semaine par le prof d'indice donné.</summary>
@@ -159,7 +194,7 @@ namespace AbibacGame.Core
         public bool TryPlanAction(int teacherIndex, TeacherActionDefinition action)
         {
             if (action == null) throw new ArgumentNullException(nameof(action));
-            if (Clock.IsCycleOver)
+            if (Clock.IsCycleOver || IsGameOver)
             {
                 return false;
             }
@@ -177,7 +212,7 @@ namespace AbibacGame.Core
         /// <summary>Enchaîne plusieurs semaines (pratique pour tester un trimestre d'un coup).</summary>
         public void NextWeeks(int count)
         {
-            for (int i = 0; i < count && !Clock.IsCycleOver; i++)
+            for (int i = 0; i < count && !Clock.IsCycleOver && !IsGameOver; i++)
             {
                 NextWeek();
             }
@@ -198,6 +233,12 @@ namespace AbibacGame.Core
             for (int i = 0; i < _studentStates.Count; i++)
             {
                 StudyPlan plan = _plans[i];
+                if (_hasLeft[i])
+                {
+                    weekPlans.Add(plan); // parti : les profs ne s'occupent plus de lui
+                    continue;
+                }
+
                 foreach (List<TeacherActionDefinition> actions in _plannedActions)
                 {
                     foreach (TeacherActionDefinition action in actions)
@@ -223,7 +264,84 @@ namespace AbibacGame.Core
             }
         }
 
-        private void HandleTermEnded(int term) => Budget.Add(_termGrant);
+        // Les frais passent avant tout : s'ils ne peuvent pas être payés en entier, on vide la caisse.
+        private void PayRunningCosts()
+        {
+            if (!Budget.TrySpend(_weeklyRunningCost))
+            {
+                Budget.TrySpend(Budget.Euros);
+            }
+        }
+
+        // Simplification du proto : un élève parti continue d'être simulé (les index restent stables pour
+        // la vue et le panneau de debug), mais il ne reçoit plus d'actions et ne compte plus pour la fin de partie.
+        private void CheckDropouts()
+        {
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (_hasLeft[i] || !_histories[i].IsAtRisk(_atRiskThreshold, _dropoutWeeks))
+                {
+                    continue;
+                }
+
+                _hasLeft[i] = true;
+                DropoutCount++;
+                StudentLeft?.Invoke(i);
+            }
+        }
+
+        // Fin de trimestre : on juge AVANT la dotation, sinon un budget à 0 serait aussitôt renfloué.
+        private void HandleTermEnded(int term)
+        {
+            if (IsGameOver || _studentStates.Count == 0) // sans élèves, pas de partie à juger
+            {
+                Budget.Add(_termGrant);
+                return;
+            }
+
+            GameOutcome outcome = new EndConditionEvaluator(_endConditionSettings)
+                .EvaluateDuringCycle(Budget.Euros, _studentStates.Count, DropoutCount);
+            if (outcome != GameOutcome.InProgress)
+            {
+                EndGame(outcome);
+                return;
+            }
+
+            Budget.Add(_termGrant);
+        }
+
+        // Fin de la Terminale : l'Abitur, pour les élèves restants seulement.
+        private void HandleCycleEnded()
+        {
+            if (IsGameOver)
+            {
+                return;
+            }
+
+            if (_studentStates.Count == 0)
+            {
+                EndGame(GameOutcome.EndedWithoutVictory);
+                return;
+            }
+
+            var remaining = new List<StudentState>();
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (!_hasLeft[i])
+                {
+                    remaining.Add(_studentStates[i]);
+                }
+            }
+
+            EndGame(new EndConditionEvaluator(_endConditionSettings)
+                .EvaluateFinal(remaining, _studentStates.Count, new AbiturRule(_abiturSettings)));
+        }
+
+        private void EndGame(GameOutcome outcome)
+        {
+            Outcome = outcome;
+            GameEnded?.Invoke(outcome);
+        }
 
         // Placement par défaut : on remplit les rangées une à une, de l'avant vers le fond, de gauche à droite.
         // Plus tard, le joueur pourra déplacer les élèves (SeatingPlan.Assign) pour jouer sur les voisinages.
