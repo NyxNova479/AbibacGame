@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f095d21db36d1fd4d8cdf452a2fd3762, type: 3}
+  m_Name: Jonas
+  m_EditorClassIdentifier: 
+  _displayName: Jonas
+  _motivation: 55
+  _competence: 50
+  _autonomy: 70
+  _belonging: 55
+  _energy: 90
+  _stress: 25
+  _germanLevel: 11
+  _historyLevel: 10
+  _germanHours: 5
+  _historyHours: 4
