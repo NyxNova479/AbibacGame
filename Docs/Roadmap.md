@@ -33,7 +33,7 @@ Règles :
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | Fait |
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | Fait |
-| 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette | À venir |
+| 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | En cours (exercice 7) |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -91,3 +91,13 @@ Le cœur du « Game Dev Simulator » : l'argent de la section passe par les prof
 - Ensuite (plomberie, Claude) : les ScriptableObjects `TeacherDefinition` et `TeacherActionDefinition` pour Mme Piou, Mme Riehm et M. Griek, le branchement dans le `GameLoop` et un panneau de planning.
 
 Filtre le Test Runner sur la catégorie `Exercice6`. Branche `exercice-6`, puis PR.
+
+## Exercice 7 : conditions de fin (étape 6b)
+
+Dernier exercice avant le proto jouable. Conditions fixées dans le GDD, section « Réussite et échec ».
+
+- **7a, `AbiturRule`** : la note d'un élève à l'Abitur (moyenne de ses niveaux, moins une pénalité si le stress est trop haut, jamais sous 0) et s'il réussit. Tests `AbiturRuleTests`.
+- **7b, `EndConditionEvaluator`** : pendant le cycle, défaite par le budget ou les décrochages ; à la fin, victoire si la majorité réussit ET si la motivation moyenne reste élevée. Attention aux cas limites « plus de » (`>`) et « au moins » (`>=`). Tests `EndConditionEvaluatorTests`.
+- Ensuite (plomberie, Claude) : les élèves qui décrochent quittent vraiment la classe, l'évaluation à chaque fin de trimestre et à la fin du cycle, et un écran de fin.
+
+Filtre le Test Runner sur la catégorie `Exercice7`. Branche `exercice-7`, puis PR.
