@@ -352,6 +352,7 @@ GameObject:
   - component: {fileID: 1231116935}
   - component: {fileID: 1231116934}
   - component: {fileID: 1231116933}
+  - component: {fileID: 1231116936}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -444,6 +445,12 @@ MonoBehaviour:
   _atRiskWeeks: 3
   _seatRows: 3
   _seatColumns: 4
+  _initialBudget: 1000
+  _termGrant: 600
+  _teachers:
+  - {fileID: 11400000, guid: d8d04121d8e8419280ecb97d8c1bce79, type: 2}
+  - {fileID: 11400000, guid: 59eae2676ab748eeb96401cca51b3e6c, type: 2}
+  - {fileID: 11400000, guid: 40c52ff002e64687b6f4096d1c6837da, type: 2}
   _students:
   - {fileID: 11400000, guid: 2c982cfe236a4ad08dc0260fb8e592c4, type: 2}
   - {fileID: 11400000, guid: 5aca4c2181a14a2386d897a45ec0956f, type: 2}
@@ -451,6 +458,19 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9a6cc64624424e49aa07990a29653804, type: 2}
   - {fileID: 11400000, guid: 8128165ac5e04cc082d9e6939ad76bc0, type: 2}
   - {fileID: 11400000, guid: 36ac9377596a43e680a02d021f560ee8, type: 2}
+--- !u!114 &1231116936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 755b72af610222c49ac3c7cdc0aa5df5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _panelWidth: 360
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
