@@ -40,9 +40,21 @@ namespace AbibacGame.UI
 
         public void StartLesson()
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 8b : StartLesson");
+            float enterDuration = _settings.EnterDuration;
+
+            if (Activity == TeacherActivity.Outside)
+            {
+                Activity = TeacherActivity.Entering;
+            }
+            else if (Activity == TeacherActivity.Entering || Activity == TeacherActivity.AtBoard || Activity == TeacherActivity.Patrolling)
+            {
+                 
+                Activity = TeacherActivity.AtBoard;
+
+            }
+
         }
+            
 
         public void EndLesson()
         {

@@ -36,6 +36,15 @@ namespace AbibacGame.UI
             }
 
             // TODO (Mathis) : précalculer les longueurs des segments et la longueur totale.
+            float totalLength = 0f;
+            float[] segmentLengths = new float[_waypoints.Length];
+            for (int i = 0; i < _waypoints.Length; i++)
+            {
+                int nextIndex = (i + 1) % _waypoints.Length;
+                segmentLengths[i] = Vector2.Distance(_waypoints[i], _waypoints[nextIndex]);
+                totalLength += segmentLengths[i];
+            }
+
         }
 
         /// <summary>Longueur totale de la boucle, segment de retour (dernier → premier) compris.</summary>
@@ -43,16 +52,43 @@ namespace AbibacGame.UI
         {
             get
             {
-                // TODO (Mathis)
-                throw new NotImplementedException("Exercice 8a : Length");
+                
+                return _waypoints.Length;
             }
         }
 
         /// <summary>Position après avoir parcouru <paramref name="distance"/> depuis le premier point. Distance négative : erreur.</summary>
         public Vector2 Evaluate(float distance)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 8a : Evaluate");
+            
+            if (distance < 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(distance), "Distance cannot be negative.");
+            }
+            // TODO (Mathis) : implémenter la logique décrite dans le commentaire de classe.
+            // 1. Ramener la distance dans [0, Length[.
+            float totalLength = 0f;
+            float[] segmentLengths = new float[_waypoints.Length];
+            for (int i = 0; i < _waypoints.Length; i++)
+            {
+                int nextIndex = (i + 1) % _waypoints.Length;
+                segmentLengths[i] = Vector2.Distance(_waypoints[i], _waypoints[nextIndex]);
+                totalLength += segmentLengths[i];
+            }
+            distance = Mathf.Repeat(distance, totalLength);
+            // 2. Avancer segment par segment.
+            for (int i = 0; i < _waypoints.Length; i++)
+            {
+                if (distance <= segmentLengths[i])
+                {
+                    // 3. Lerp dans ce segment.
+                    int nextIndex = (i + 1) % _waypoints.Length;
+                    return Vector2.Lerp(_waypoints[i], _waypoints[nextIndex], distance / segmentLengths[i]);
+                }
+                distance -= segmentLengths[i];
+            }
+            // On ne devrait jamais arriver ici si tout est correct.
+            throw new InvalidOperationException("Distance calculation failed.");
         }
     }
 }
