@@ -31,7 +31,7 @@ Règles :
 | 3 | `GameClock` et `WeekSimulator` : enchaîner les règles chaque semaine | Ordre d'exécution, événements C# (`event Action`) | Squelette ([brief](Briefs/Etape3-BoucleDeSemaine.md)) | Fait |
 | 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
-| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | À faire |
+| 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | En cours (exercice 5 + vue `ClassroomView`) |
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette | À venir |
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette | À venir |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
@@ -59,8 +59,11 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
 3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel`.
 4. Objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : 6 assets d'élèves sont créés dans `Assets/_Project/Data/Students` et branchés sur le `GameLoop`.
-5. Play, puis « Semaine suivante » ou « +12 semaines ».
-6. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
+5. *Add Component* : `ClassroomView` (vue top-down de la salle, à partir de l'étape 5).
+6. Play, puis « Semaine suivante » ou « +12 semaines ».
+7. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
+
+Dans la vue de classe, chaque élève est un carré coloré par sa motivation (rouge → jaune → vert, grâce à `MotivationPalette`) ; un petit carré rouge au-dessus de sa tête signale qu'il décroche. La taille de la salle se règle dans le `GameLoop` (*Salle de classe*), la disposition et les couleurs dans `ClassroomView`.
 
 ## Exercice 4 : historique, décrochage et premier ScriptableObject
 
