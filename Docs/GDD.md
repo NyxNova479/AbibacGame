@@ -122,11 +122,21 @@ Les contenus (listes de mots, œuvres, thèmes d'histoire) sont des ScriptableOb
 
 ## Réussite et échec
 
-La partie se juge à la fin, à l'Abitur, sur le nombre d'élèves qui l'obtiennent ; pas de game over en cours de route, mais des pertes possibles.
+Conditions fixées par Mathis le 6 décembre 2026. La victoire se juge à l'Abitur ; les deux défaites peuvent arriver en cours de partie.
+
+| | Condition | Seuil proposé (hypothèse, réglable) |
+| --- | --- | --- |
+| Victoire | La majorité des élèves réussissent l'Abitur | Plus de 50 % de la classe de départ |
+| Victoire | Les élèves gardent de bons souvenirs de l'Abibac : motivation globale élevée | Motivation moyenne de la classe à la fin ≥ 60 |
+| Défaite | Plus d'argent pour le programme | Budget de section à 0 en fin de trimestre |
+| Défaite | Trop d'élèves quittent le programme | Plus d'un tiers de la classe a décroché |
+
+Les deux conditions de victoire doivent être remplies ensemble : faire réussir la classe en l'épuisant n'est pas une victoire. Ça empêche la stratégie « bachotage à tout prix » et colle au ton tendre et léger.
 
 - **Score à l'Abitur** par élève = niveaux d'allemand et d'histoire, modulés par le stress et la confiance le jour J, plus un peu d'aléa.
-- **Victoire (hypothèse) :** au moins 80 % de la classe obtient l'Abibac ; mentions et parcours après le bac en bonus. Victoire d'excellence, l'équivalent du GOTY : toute la classe obtient l'Abibac avec mention.
-- **Décrochage :** un élève dont la motivation reste sous un seuil plusieurs semaines quitte la section. C'est l'échec qui fait mal, et on le voit venir.
+- **Victoire d'excellence**, l'équivalent du GOTY : toute la classe obtient l'Abibac avec mention, avec une motivation moyenne très haute.
+- **Décrochage :** un élève dont la motivation reste sous un seuil plusieurs semaines quitte la section. On le voit venir (alerte « DÉCROCHE » déjà en place dans le panneau de debug).
+- **Budget :** le budget de section baisse avec les actions et renforts des profs, et remonte avec les subventions liées aux résultats (investissement en cascade). S'il tombe à 0, le programme ferme.
 - **Épuisement d'un prof :** si on tire trop sur un prof, il est absent quelques semaines.
 - **Épilogue :** une fiche par élève raconte ce qu'il est devenu, pour que même une partie ratée produise une histoire.
 
@@ -177,6 +187,7 @@ Décisions prises avec Mathis le 5 décembre 2026 :
 | Ton | Tendre et léger |
 | Mme Riehm et M. Griek | Riehm : littérature à dimension historique · Griek : articles récents, aussi prof d'EMC |
 | Contenu détaillé (œuvres, vécu de Mathis) | Ajouté plus tard comme « flavor text », sans bloquer le prototype |
+| Victoire et défaite | Victoire : majorité de réussite à l'Abitur ET motivation globale élevée · Défaite : plus d'argent OU trop de décrochages |
 
 Points ouverts :
 

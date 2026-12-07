@@ -32,7 +32,8 @@ Règles :
 | 3+ | Plomberie : `GameLoop` et panneau de debug `SimulationDebugPanel` | Lire du code MonoBehaviour qui branche les systèmes | Fais-le (Claude) | Fait |
 | 4 | ScriptableObjects de données et écran de debug | ScriptableObject, `[SerializeField]`, outils de tuning | Squelette | Fait |
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | À faire |
-| 6 | Actions des profs et budget en cascade | Modèle de données, coûts, UI de planning | Squelette | À venir |
+| 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette | À venir |
+| 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette | À venir |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
