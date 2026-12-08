@@ -6,8 +6,9 @@ using UnityEngine;
 namespace AbibacGame.UI
 {
     /// <summary>
-    /// Panneau de debug en IMGUI (OnGUI) : affiche la date, les valeurs de chaque élève et
-    /// permet d'avancer la simulation. Outil d'équilibrage, pas l'UI du jeu final.
+    /// Panneau de debug en IMGUI (OnGUI) : affiche les valeurs de chaque élève et un journal.
+    /// Outil d'équilibrage, caché par défaut : touche F1 en jeu pour l'afficher.
+    /// Les boutons pour avancer le temps sont dans le GameHud (UI Toolkit).
     /// À placer sur le même GameObject que le GameLoop.
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
@@ -19,9 +20,7 @@ namespace AbibacGame.UI
         private const float WideWidth = 90f;
 
         [SerializeField] private float _panelWidth = 820f;
-        [Tooltip("Largeur du panneau replié (date et boutons seulement), pour laisser la salle visible.")]
-        [SerializeField] private float _compactWidth = 260f;
-        [Tooltip("Afficher le tableau des élèves et le journal (touche F1 en jeu).")]
+        [Tooltip("Afficher le panneau de debug (touche F1 en jeu).")]
         [SerializeField] private bool _showDetails;
 
         [Tooltip("Nombre de semaines sur lesquelles on calcule la tendance de motivation.")]
@@ -82,40 +81,28 @@ namespace AbibacGame.UI
                 Event.current.Use();
             }
 
+            if (!_showDetails)
+            {
+                return;
+            }
+
             GameClock clock = _gameLoop.Clock;
-            float width = _showDetails ? _panelWidth : _compactWidth;
-            GUILayout.BeginArea(new Rect(10f, 10f, width, Screen.height - 20f));
+            // Sous la barre du haut du GameHud, pour ne pas la recouvrir.
+            GUILayout.BeginArea(new Rect(10f, 70f, _panelWidth, Screen.height - 80f));
             GUILayout.BeginVertical(GUI.skin.box); // fond seulement autour du contenu, pas sur toute la hauteur
 
             string date = clock.IsCycleOver
                 ? "Cycle terminé"
                 : $"{clock.Year}, trimestre {clock.Term}, semaine {clock.Week}";
-            GUILayout.Label(date);
+            GUILayout.Label($"Debug (F1 pour fermer) : {date}");
 
-            GUI.enabled = !clock.IsCycleOver && !_gameLoop.IsGameOver;
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Semaine suivante"))
-            {
-                _gameLoop.NextWeek();
-            }
-            if (GUILayout.Button($"+{_gameLoop.WeeksPerTerm} semaines"))
-            {
-                _gameLoop.NextWeeks(_gameLoop.WeeksPerTerm);
-            }
-            GUILayout.EndHorizontal();
-            GUI.enabled = true;
+            GUILayout.Space(8f);
+            DrawStudentTable();
 
-            _showDetails = GUILayout.Toggle(_showDetails, "Détails des élèves (F1)");
-            if (_showDetails)
+            GUILayout.Space(8f);
+            foreach (string line in _log)
             {
-                GUILayout.Space(8f);
-                DrawStudentTable();
-
-                GUILayout.Space(8f);
-                foreach (string line in _log)
-                {
-                    GUILayout.Label(line);
-                }
+                GUILayout.Label(line);
             }
 
             GUILayout.EndVertical();

@@ -21,45 +21,94 @@ namespace AbibacGame.Simulation
     /// </summary>
     public sealed class WeekTimetable<TAction> where TAction : class
     {
+        private readonly List<int> _slotTeachers;
+        private readonly List<TAction> _slotActions;
+
         public WeekTimetable(IReadOnlyList<int> slotTeachers)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : constructeur");
+
+            if (slotTeachers == null)
+            {
+                throw new ArgumentNullException(nameof(slotTeachers), "slotTeachers cannot be null.");
+            }
+            if (slotTeachers.Count == 0)
+            {
+                throw new ArgumentException("slotTeachers cannot be empty.", nameof(slotTeachers));
+            }
+            for (int i = 0; i < slotTeachers.Count; i++)
+            {
+                if (slotTeachers[i] < 0)
+                {
+                    throw new ArgumentException($"Slot {i} has a negative teacher index.", nameof(slotTeachers));
+                }
+            }
+
+            _slotTeachers = new List<int>(slotTeachers);
+            _slotActions = new List<TAction>(_slotTeachers.Count);
+            for (int i = 0; i < _slotTeachers.Count; i++)
+            {
+                _slotActions.Add(null);
+            }
         }
 
-        public int SlotCount => throw new NotImplementedException("Exercice 10a : SlotCount");
+        public int SlotCount => _slotTeachers.Count;
 
         /// <summary>Indice du prof qui tient ce créneau.</summary>
         public int TeacherOf(int slot)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : TeacherOf");
+            if (slot < 0 || slot >= _slotTeachers.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), "slot is out of range.");
+            }
+            
+            return _slotTeachers[slot];
         }
 
         /// <summary>Action placée dans ce créneau, ou null s'il est vide.</summary>
         public TAction ActionAt(int slot)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : ActionAt");
+            if (slot < 0 || slot >= _slotActions.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), "slot is out of range.");
+            }
+            return _slotActions[slot];
         }
 
         public void Assign(int slot, TAction action)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : Assign");
+            if (slot < 0 || slot >= _slotActions.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), "slot is out of range.");
+            }
+            if (action == null)
+            {
+                throw new ArgumentNullException(nameof(action), "action cannot be null.");
+            }
+            _slotActions[slot] = action;
         }
 
         public void Clear(int slot)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : Clear");
+            if (slot < 0 || slot >= _slotActions.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(slot), "slot is out of range.");
+            }
+            _slotActions[slot] = null;
         }
 
         /// <summary>Vide tous les créneaux (nouvelle semaine).</summary>
         public void ClearAll()
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 10a : ClearAll");
+            for (int i = 0; i < _slotActions.Count; i++)
+            {
+                _slotActions[i] = null;
+            }
         }
     }
 }

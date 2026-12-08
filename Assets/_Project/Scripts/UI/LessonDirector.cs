@@ -7,7 +7,7 @@ namespace AbibacGame.UI
 {
     /// <summary>
     /// Met en scène la vie de la classe, en boucle et en temps réel (pendant que le joueur planifie) :
-    ///   1. on choisit le prochain cours (un prof qui a des actions prévues cette semaine, sinon chacun son tour) ;
+    ///   1. on prend le créneau suivant de l'emploi du temps (et donc son prof) ;
     ///   2. la salle change de décor (histoire ou littérature) et les élèves entrent par la porte ;
     ///   3. le prof entre, fait cours au tableau, fait sa ronde… piloté par son TeacherBrain (exercice 8b)
     ///      et sa PatrolRoute (exercice 8a) ;
@@ -36,7 +36,10 @@ namespace AbibacGame.UI
         private ClassroomView _view;
         private SpriteRenderer _teacherBody;
         private Transform _teacherRoot;
-        private int _nextTeacher;
+        private int _nextSlot;
+
+        /// <summary>Créneau de l'emploi du temps en train d'être joué à l'écran (-1 avant le premier cours).</summary>
+        public int CurrentSlot { get; private set; } = -1;
 
         /// <summary>Le prof affiché, s'il est dans la salle en ce moment ; sinon null.</summary>
         public Transform TeacherInRoom =>
@@ -87,23 +90,13 @@ namespace AbibacGame.UI
             _view.SetFade(to);
         }
 
-        // Un prof qui a des actions prévues cette semaine passe en priorité ; sinon, chacun son tour.
+        // Les cours suivent l'emploi du temps, créneau après créneau, en boucle.
         private TeacherDefinition PickNextTeacher()
         {
-            int count = _gameLoop.Teachers.Count;
-            for (int offset = 0; offset < count; offset++)
-            {
-                int index = (_nextTeacher + offset) % count;
-                if (_gameLoop.PlannedActions(index).Count > 0)
-                {
-                    _nextTeacher = index + 1;
-                    return _gameLoop.Teachers[index];
-                }
-            }
-
-            TeacherDefinition teacher = _gameLoop.Teachers[_nextTeacher % count];
-            _nextTeacher++;
-            return teacher;
+            int slot = _nextSlot % _gameLoop.Timetable.SlotCount;
+            _nextSlot = slot + 1;
+            CurrentSlot = slot;
+            return _gameLoop.SlotTeacher(slot);
         }
 
         private IEnumerator PlayLesson(TeacherDefinition teacher)

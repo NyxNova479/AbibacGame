@@ -56,8 +56,10 @@ namespace AbibacGame.Core
         [SerializeField] private AbiturSettings _abiturSettings = new AbiturSettings();
         [SerializeField] private EndConditionSettings _endConditionSettings = new EndConditionSettings();
 
-        [Header("Profs (menu Abibac > Créer la classe d'exemple)")]
+        [Header("Profs et emploi du temps (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<TeacherDefinition> _teachers = new List<TeacherDefinition>();
+        [Tooltip("Créneaux de cours de la semaine. Leurs profs doivent être dans la liste ci-dessus.")]
+        [SerializeField] private TimetableDefinition _timetable;
 
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
@@ -66,8 +68,7 @@ namespace AbibacGame.Core
         private readonly List<StudyPlan> _plans = new List<StudyPlan>();
         private readonly List<StudentHistory> _histories = new List<StudentHistory>();
         private readonly List<TeacherDefinition> _validTeachers = new List<TeacherDefinition>();
-        private readonly List<TeacherWeek> _teacherWeeks = new List<TeacherWeek>();
-        private readonly List<List<TeacherActionDefinition>> _plannedActions = new List<List<TeacherActionDefinition>>();
+        private readonly List<string> _slotLabels = new List<string>();
         private readonly TeacherActionRule _teacherActionRule = new TeacherActionRule();
         private readonly List<bool> _hasLeft = new List<bool>();
 
@@ -83,18 +84,21 @@ namespace AbibacGame.Core
 
         public SectionBudget Budget { get; private set; }
 
-        /// <summary>Profs valides (cases vides ignorées), dans le même ordre que <see cref="TeacherWeeks"/>.</summary>
+        /// <summary>Profs valides (cases vides ignorées). Les créneaux de l'emploi du temps renvoient à ces indices.</summary>
         public IReadOnlyList<TeacherDefinition> Teachers => _validTeachers;
 
-        /// <summary>Énergie restante de chaque prof cette semaine.</summary>
-        public IReadOnlyList<TeacherWeek> TeacherWeeks => _teacherWeeks;
+        /// <summary>
+        /// L'emploi du temps de la semaine (exercice 10a) : un créneau = un prof + l'action choisie par le joueur.
+        /// Le plan est GARDÉ d'une semaine à l'autre : le joueur n'a qu'à ajuster.
+        /// </summary>
+        public WeekTimetable<TeacherActionDefinition> Timetable { get; private set; }
 
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
         public event Action<IReadOnlyList<StudentWeekReport>> WeekSimulated;
 
-        /// <summary>Une action vient d'être planifiée (budget et énergie ont changé).</summary>
+        /// <summary>L'emploi du temps vient de changer (une action placée ou retirée).</summary>
         public event Action PlanningChanged;
 
         /// <summary>Un élève vient de quitter la section (indice dans <see cref="Students"/>).</summary>
@@ -134,9 +138,9 @@ namespace AbibacGame.Core
                 }
 
                 _validTeachers.Add(teacher);
-                _teacherWeeks.Add(teacher.CreateWeek());
-                _plannedActions.Add(new List<TeacherActionDefinition>());
             }
+
+            Timetable = CreateTimetable();
 
             foreach (StudentDefinition definition in _students)
             {
@@ -172,7 +176,7 @@ namespace AbibacGame.Core
                 return;
             }
 
-            LastReports = CreateSimulator().SimulateWeek(_studentStates, ApplyPlannedActions());
+            LastReports = CreateSimulator().SimulateWeek(_studentStates, PlayTimetable());
             for (int i = 0; i < _studentStates.Count; i++)
             {
                 _histories[i].Record(_studentStates[i]);
@@ -180,35 +184,89 @@ namespace AbibacGame.Core
 
             PayRunningCosts();
             CheckDropouts();
-            StartNewTeacherWeek();
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek(); // peut déclencher TermEnded / CycleEnded, donc l'évaluation de fin
         }
 
-        /// <summary>Actions déjà planifiées cette semaine par le prof d'indice donné.</summary>
-        public IReadOnlyList<TeacherActionDefinition> PlannedActions(int teacherIndex) => _plannedActions[teacherIndex];
+        /// <summary>Libellé du créneau (« Lundi »…).</summary>
+        public string SlotLabel(int slot) => _slotLabels[slot];
+
+        /// <summary>Le prof qui tient ce créneau.</summary>
+        public TeacherDefinition SlotTeacher(int slot) => _validTeachers[Timetable.TeacherOf(slot)];
 
         /// <summary>
-        /// Planifie une action pour la semaine en cours : le prof paie l'énergie, la section paie les euros
-        /// (TeacherWeek.TryPlan, atomique). Renvoie faux si c'est impossible, sans rien changer.
-        /// Une même action peut être planifiée plusieurs fois : ses effets s'additionnent.
+        /// Place une action dans un créneau. Refusé (faux) si l'action n'est pas une de celles du prof du créneau,
+        /// ou si la partie est finie. Le coût n'est PAS vérifié ici : voir <see cref="PreviewAffordability"/>.
         /// </summary>
-        public bool TryPlanAction(int teacherIndex, TeacherActionDefinition action)
+        public bool TryAssign(int slot, TeacherActionDefinition action)
         {
             if (action == null) throw new ArgumentNullException(nameof(action));
-            if (Clock.IsCycleOver || IsGameOver)
+            if (IsGameOver || Clock.IsCycleOver)
             {
                 return false;
             }
 
-            if (!_teacherWeeks[teacherIndex].TryPlan(action.EnergyCost, action.EuroCost, Budget))
+            bool belongsToTeacher = false;
+            foreach (TeacherActionDefinition known in SlotTeacher(slot).Actions)
+            {
+                belongsToTeacher |= known == action;
+            }
+
+            if (!belongsToTeacher)
             {
                 return false;
             }
 
-            _plannedActions[teacherIndex].Add(action);
+            Timetable.Assign(slot, action);
             PlanningChanged?.Invoke();
             return true;
+        }
+
+        public void ClearSlot(int slot)
+        {
+            Timetable.Clear(slot);
+            PlanningChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Pour chaque créneau, dans l'ordre : vrai si son action passera (énergie du prof, budget actuel).
+        /// Calcul à blanc (exercice 10b) : rien n'est dépensé. Sert à l'UI pour griser ce qui ne passera pas.
+        /// </summary>
+        public bool[] PreviewAffordability() =>
+            TimetableAffordability.Evaluate(SlotCosts(), TeacherEnergies(), Budget.Euros);
+
+        /// <summary>Énergie qu'il restera au prof après ses créneaux qui passent.</summary>
+        public int RemainingEnergy(int teacherIndex)
+        {
+            int remaining = _validTeachers[teacherIndex].EnergyPerWeek;
+            bool[] affordable = PreviewAffordability();
+            for (int slot = 0; slot < Timetable.SlotCount; slot++)
+            {
+                TeacherActionDefinition action = Timetable.ActionAt(slot);
+                if (action != null && affordable[slot] && Timetable.TeacherOf(slot) == teacherIndex)
+                {
+                    remaining -= action.EnergyCost;
+                }
+            }
+
+            return remaining;
+        }
+
+        /// <summary>Euros que coûteront les créneaux qui passent cette semaine.</summary>
+        public int PlannedEuros()
+        {
+            int total = 0;
+            bool[] affordable = PreviewAffordability();
+            for (int slot = 0; slot < Timetable.SlotCount; slot++)
+            {
+                TeacherActionDefinition action = Timetable.ActionAt(slot);
+                if (action != null && affordable[slot])
+                {
+                    total += action.EuroCost;
+                }
+            }
+
+            return total;
         }
 
         /// <summary>Enchaîne plusieurs semaines (pratique pour tester un trimestre d'un coup).</summary>
@@ -223,47 +281,107 @@ namespace AbibacGame.Core
         /// <summary>Vrai si l'élève d'indice donné est en train de décrocher, selon les réglages de l'Inspector.</summary>
         public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
 
-        // Applique les actions planifiées de tous les profs à chaque élève (classe entière, efficacité 1 pour l'instant :
-        // le mini-exercice d'allemand et la relation prof-élève la feront varier plus tard).
-        // Les besoins changent AVANT la simulation, donc la motivation réagit dès cette semaine.
-        // Renvoie les plans de la semaine : plan de base de l'élève + heures apportées par les actions.
-        private List<StudyPlan> ApplyPlannedActions()
+        // Joue les créneaux de la semaine dans l'ordre : ceux qui passent (énergie, budget) sont payés, et leur
+        // effet s'applique à chaque élève présent (classe entière, efficacité 1 pour l'instant : le mini-exercice
+        // d'allemand et la relation prof-élève la feront varier). Les besoins changent AVANT la simulation, donc
+        // la motivation réagit dès cette semaine. Renvoie les plans de travail de la semaine.
+        private List<StudyPlan> PlayTimetable()
         {
             const float efficiency = 1f;
-            var weekPlans = new List<StudyPlan>(_plans.Count);
+            bool[] affordable = PreviewAffordability();
+            var weekPlans = new List<StudyPlan>(_plans);
 
-            for (int i = 0; i < _studentStates.Count; i++)
+            for (int slot = 0; slot < Timetable.SlotCount; slot++)
             {
-                StudyPlan plan = _plans[i];
-                if (_hasLeft[i])
+                TeacherActionDefinition action = Timetable.ActionAt(slot);
+                if (action == null || !affordable[slot])
                 {
-                    weekPlans.Add(plan); // parti : les profs ne s'occupent plus de lui
                     continue;
                 }
 
-                foreach (List<TeacherActionDefinition> actions in _plannedActions)
+                Budget.TrySpend(action.EuroCost); // passe forcément : l'aperçu l'a vérifié dans le même ordre
+                TeacherActionEffect effect = action.CreateEffect();
+                for (int i = 0; i < _studentStates.Count; i++)
                 {
-                    foreach (TeacherActionDefinition action in actions)
+                    if (_hasLeft[i])
                     {
-                        TeacherActionEffect effect = action.CreateEffect();
-                        _teacherActionRule.ApplyToStudent(_studentStates[i], effect, efficiency);
-                        plan = _teacherActionRule.ExtendPlan(plan, effect, efficiency);
+                        continue; // parti : les profs ne s'occupent plus de lui
                     }
-                }
 
-                weekPlans.Add(plan);
+                    _teacherActionRule.ApplyToStudent(_studentStates[i], effect, efficiency);
+                    weekPlans[i] = _teacherActionRule.ExtendPlan(weekPlans[i], effect, efficiency);
+                }
             }
 
             return weekPlans;
         }
 
-        private void StartNewTeacherWeek()
+        private WeekTimetable<TeacherActionDefinition> CreateTimetable()
         {
-            for (int t = 0; t < _teacherWeeks.Count; t++)
+            var slotTeachers = new List<int>();
+            if (_timetable != null)
             {
-                _teacherWeeks[t].StartNewWeek();
-                _plannedActions[t].Clear();
+                foreach (TimetableSlotDefinition slot in _timetable.Slots)
+                {
+                    int teacherIndex = slot.Teacher != null ? _validTeachers.IndexOf(slot.Teacher) : -1;
+                    if (teacherIndex < 0)
+                    {
+                        Debug.LogWarning($"GameLoop : créneau « {slot.Label} » ignoré, son prof n'est pas dans la liste des profs.", this);
+                        continue;
+                    }
+
+                    slotTeachers.Add(teacherIndex);
+                    _slotLabels.Add(slot.Label);
+                }
             }
+
+            if (slotTeachers.Count == 0)
+            {
+                // Pas d'emploi du temps : un créneau par prof, pour que le jeu reste jouable.
+                for (int t = 0; t < _validTeachers.Count; t++)
+                {
+                    slotTeachers.Add(t);
+                    _slotLabels.Add($"Cours {t + 1}");
+                }
+            }
+
+            if (slotTeachers.Count == 0)
+            {
+                slotTeachers.Add(0); // aucun prof du tout : un créneau factice, jamais rempli
+                _slotLabels.Add("—");
+            }
+
+            return new WeekTimetable<TeacherActionDefinition>(slotTeachers);
+        }
+
+        private List<SlotCost> SlotCosts()
+        {
+            var costs = new List<SlotCost>(Timetable.SlotCount);
+            for (int slot = 0; slot < Timetable.SlotCount; slot++)
+            {
+                TeacherActionDefinition action = Timetable.ActionAt(slot);
+                int teacher = Timetable.TeacherOf(slot);
+                costs.Add(action == null ? SlotCost.Empty(teacher) : new SlotCost(teacher, action.EnergyCost, action.EuroCost));
+            }
+
+            return costs;
+        }
+
+        private List<int> TeacherEnergies()
+        {
+            var energies = new List<int>(_validTeachers.Count);
+            foreach (TeacherDefinition teacher in _validTeachers)
+            {
+                energies.Add(teacher.EnergyPerWeek);
+            }
+
+            // Aucun prof : une énergie factice pour le créneau factice (il reste vide de toute façon).
+            if (energies.Count == 0)
+            {
+                energies.Add(1);
+            }
+
+            return energies;
         }
 
         // Les frais passent avant tout : s'ils ne peuvent pas être payés en entier, on vide la caisse.

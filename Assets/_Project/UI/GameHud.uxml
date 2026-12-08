@@ -1,0 +1,25 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <!-- Interface de jeu (UI Toolkit). Les lignes de l'emploi du temps et des profs sont créées par GameHud.cs. -->
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+        <ui:VisualElement class="top-bar">
+            <ui:Label name="date" class="top-text" />
+            <ui:Label name="budget" class="top-text" />
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="next-week" text="Semaine suivante ▶" class="primary" />
+            <ui:Button name="next-term" text="Trimestre ▶▶" />
+        </ui:VisualElement>
+        <ui:VisualElement class="body" picking-mode="Ignore">
+            <ui:VisualElement class="card timetable">
+                <ui:Label text="Emploi du temps" class="card-title" />
+                <ui:VisualElement name="slots" />
+                <ui:Label name="week-cost" class="hint" />
+            </ui:VisualElement>
+            <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:VisualElement class="card teachers">
+                <ui:Label text="Profs" class="card-title" />
+                <ui:VisualElement name="teacher-list" />
+                <ui:Label text="F1 : détails des élèves" class="hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
