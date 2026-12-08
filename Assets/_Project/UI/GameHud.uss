@@ -40,6 +40,45 @@
 
 .room-area {
     flex-grow: 1;
+    align-items: center;
+}
+
+/* Bilan de la semaine, en haut de la salle. */
+.banner {
+    display: none;
+    padding: 6px 16px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #F5ECD7;
+    background-color: rgba(34, 32, 52, 0.88);
+    border-radius: 6px;
+}
+
+/* Budget qui défile : vert quand il monte, rouge quand il baisse. */
+.top-text.budget-up {
+    color: #8FE39B;
+}
+
+.top-text.budget-down {
+    color: #F08A8A;
+}
+
+/* Nombres flottants (« +3 motiv. », « -120 € ») : ancrés par le milieu du bas, contour sombre pour rester lisibles. */
+.float-text {
+    position: absolute;
+    translate: -50% -100%;
+    font-size: 22px;
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: #222034;
+}
+
+.float-text.positive {
+    color: #8FE39B;
+}
+
+.float-text.negative {
+    color: #F08A8A;
 }
 
 .side {

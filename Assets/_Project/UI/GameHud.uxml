@@ -12,7 +12,10 @@
         </ui:VisualElement>
         <ui:VisualElement class="body" picking-mode="Ignore">
             <!-- Zone laissée libre pour la salle : la caméra cadre la salle dedans (voir ClassroomView). -->
-            <ui:VisualElement name="room-area" class="room-area" picking-mode="Ignore" />
+            <ui:VisualElement name="room-area" class="room-area" picking-mode="Ignore">
+                <!-- Bandeau de bilan de semaine (exercice 11), affiché quelques secondes après « Semaine suivante ». -->
+                <ui:Label name="week-banner" class="banner" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement class="side" picking-mode="Ignore">
                 <ui:VisualElement class="card timetable">
                     <ui:Label text="Emploi du temps" class="card-title" />
