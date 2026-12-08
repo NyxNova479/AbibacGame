@@ -27,6 +27,8 @@ namespace AbibacGame.UI
         [Min(0.1f)] [SerializeField] private float _studentWalkDuration = 1.2f;
         [Tooltip("Décalage entre deux élèves qui entrent ou sortent (secondes).")]
         [Min(0f)] [SerializeField] private float _studentStagger = 0.2f;
+        [Tooltip("Durée de chaque moitié du fondu au noir quand on change de salle (secondes).")]
+        [Min(0f)] [SerializeField] private float _fadeDuration = 0.35f;
         [Tooltip("Couleur du prof s'il n'a pas de sprite.")]
         [SerializeField] private Color _teacherFallbackColor = new Color(0.25f, 0.35f, 0.65f);
 
@@ -62,10 +64,23 @@ namespace AbibacGame.UI
             {
                 yield return MoveStudents(toSeats: false);
                 TeacherDefinition teacher = PickNextTeacher();
-                _view.ShowRoom(teacher.Room);
+                yield return Fade(0f, 1f);   // la salle s'assombrit…
+                _view.ShowRoom(teacher.Room); // …on change le décor dans le noir…
+                yield return Fade(1f, 0f);   // …et on rallume.
                 yield return MoveStudents(toSeats: true);
                 yield return PlayLesson(teacher);
             }
+        }
+
+        private IEnumerator Fade(float from, float to)
+        {
+            for (float time = 0f; time < _fadeDuration; time += Time.deltaTime)
+            {
+                _view.SetFade(Mathf.Lerp(from, to, time / _fadeDuration));
+                yield return null;
+            }
+
+            _view.SetFade(to);
         }
 
         // Un prof qui a des actions prévues cette semaine passe en priorité ; sinon, chacun son tour.

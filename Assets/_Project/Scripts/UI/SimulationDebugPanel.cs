@@ -19,6 +19,10 @@ namespace AbibacGame.UI
         private const float WideWidth = 90f;
 
         [SerializeField] private float _panelWidth = 820f;
+        [Tooltip("Largeur du panneau replié (date et boutons seulement), pour laisser la salle visible.")]
+        [SerializeField] private float _compactWidth = 260f;
+        [Tooltip("Afficher le tableau des élèves et le journal (touche F1 en jeu).")]
+        [SerializeField] private bool _showDetails;
 
         [Tooltip("Nombre de semaines sur lesquelles on calcule la tendance de motivation.")]
         [Min(1)] [SerializeField] private int _trendWeeks = 4;
@@ -72,8 +76,16 @@ namespace AbibacGame.UI
                 return;
             }
 
+            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.F1)
+            {
+                _showDetails = !_showDetails;
+                Event.current.Use();
+            }
+
             GameClock clock = _gameLoop.Clock;
-            GUILayout.BeginArea(new Rect(10f, 10f, _panelWidth, Screen.height - 20f), GUI.skin.box);
+            float width = _showDetails ? _panelWidth : _compactWidth;
+            GUILayout.BeginArea(new Rect(10f, 10f, width, Screen.height - 20f));
+            GUILayout.BeginVertical(GUI.skin.box); // fond seulement autour du contenu, pas sur toute la hauteur
 
             string date = clock.IsCycleOver
                 ? "Cycle terminé"
@@ -93,15 +105,20 @@ namespace AbibacGame.UI
             GUILayout.EndHorizontal();
             GUI.enabled = true;
 
-            GUILayout.Space(8f);
-            DrawStudentTable();
-
-            GUILayout.Space(8f);
-            foreach (string line in _log)
+            _showDetails = GUILayout.Toggle(_showDetails, "Détails des élèves (F1)");
+            if (_showDetails)
             {
-                GUILayout.Label(line);
+                GUILayout.Space(8f);
+                DrawStudentTable();
+
+                GUILayout.Space(8f);
+                foreach (string line in _log)
+                {
+                    GUILayout.Label(line);
+                }
             }
 
+            GUILayout.EndVertical();
             GUILayout.EndArea();
         }
 
