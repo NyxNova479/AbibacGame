@@ -53,15 +53,7 @@ namespace AbibacGame.UI
                 throw new ArgumentNullException(nameof(random), "random must not be null.");
             }
 
-            //Always in range
-            if(_random.Next(0, lineCount) < 0 || _random.Next(0, lineCount) >= lineCount)
-            {
-                throw new ArgumentOutOfRangeException(nameof(lineCount), "Random index is out of range.");
-            }
 
-            // Every lines eventually comes out
-
-            // SingleLine always zero
 
 
 
@@ -83,9 +75,13 @@ namespace AbibacGame.UI
                     candidates.Add(i);
                 }
             }
-            return candidates.Count;
-
-
+            int index = _random.Next(candidates.Count);
+            _recentlyPicked.Enqueue(candidates[index]);
+            if (_recentlyPicked.Count > _noRepeatWindow)
+            {
+                _recentlyPicked.Dequeue();
+            }
+            return candidates[index];
         }
     }
 }
