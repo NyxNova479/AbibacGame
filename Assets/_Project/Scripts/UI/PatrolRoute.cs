@@ -23,10 +23,14 @@ namespace AbibacGame.UI
     {
         private readonly Vector2[] _waypoints;
 
+        private readonly float _length;
+        private readonly float[] _segmentLengths;
+
         public PatrolRoute(IReadOnlyList<Vector2> waypoints)
         {
             if (waypoints == null) throw new ArgumentNullException(nameof(waypoints));
             if (waypoints.Count < 2) throw new ArgumentException("Une ronde a besoin d'au moins deux points.", nameof(waypoints));
+
 
             // Copie défensive : si l'appelant modifie sa liste ensuite, notre ronde ne bouge pas.
             _waypoints = new Vector2[waypoints.Count];
@@ -36,13 +40,13 @@ namespace AbibacGame.UI
             }
 
             // TODO (Mathis) : précalculer les longueurs des segments et la longueur totale.
-            float totalLength = 0f;
-            float[] segmentLengths = new float[_waypoints.Length];
+
             for (int i = 0; i < _waypoints.Length; i++)
             {
                 int nextIndex = (i + 1) % _waypoints.Length;
-                segmentLengths[i] = Vector2.Distance(_waypoints[i], _waypoints[nextIndex]);
-                totalLength += segmentLengths[i];
+                float segmentLength = Vector2.Distance(_waypoints[i], _waypoints[nextIndex]);
+                _segmentLengths[i] = segmentLength;
+                _length += segmentLength;
             }
 
         }
@@ -50,11 +54,7 @@ namespace AbibacGame.UI
         /// <summary>Longueur totale de la boucle, segment de retour (dernier → premier) compris.</summary>
         public float Length
         {
-            get
-            {
-                
-                return _waypoints.Length;
-            }
+            get { return _length; }
         }
 
         /// <summary>Position après avoir parcouru <paramref name="distance"/> depuis le premier point. Distance négative : erreur.</summary>
@@ -66,27 +66,29 @@ namespace AbibacGame.UI
                 throw new ArgumentOutOfRangeException(nameof(distance), "Distance cannot be negative.");
             }
             // TODO (Mathis) : implémenter la logique décrite dans le commentaire de classe.
-            // 1. Ramener la distance dans [0, Length[.
-            float totalLength = 0f;
-            float[] segmentLengths = new float[_waypoints.Length];
-            for (int i = 0; i < _waypoints.Length; i++)
+
+            // Ramener la distance dans [0, Length[
+            float wrappedDistance = Mathf.Repeat(distance, _length);
+
+            // Parcourir les segments pour trouver celui qui contient la distance
+            for (int i = 0; i < _segmentLengths.Length; i++)
             {
-                int nextIndex = (i + 1) % _waypoints.Length;
-                segmentLengths[i] = Vector2.Distance(_waypoints[i], _waypoints[nextIndex]);
-                totalLength += segmentLengths[i];
-            }
-            distance = Mathf.Repeat(distance, totalLength);
-            // 2. Avancer segment par segment.
-            for (int i = 0; i < _waypoints.Length; i++)
-            {
-                if (distance <= segmentLengths[i])
+                if (wrappedDistance <= _segmentLengths[i])
                 {
-                    // 3. Lerp dans ce segment.
-                    int nextIndex = (i + 1) % _waypoints.Length;
-                    return Vector2.Lerp(_waypoints[i], _waypoints[nextIndex], distance / segmentLengths[i]);
+                    // Le segment trouvé, calculer la position
+                    Vector2 startPoint = _waypoints[i];
+                    Vector2 endPoint = _waypoints[(i + 1) % _waypoints.Length];
+                    float t = wrappedDistance / _segmentLengths[i];
+                    return Vector2.Lerp(startPoint, endPoint, t);
                 }
-                distance -= segmentLengths[i];
+                else
+                {
+                    // Réduire la distance restante pour le prochain segment
+                    wrappedDistance -= _segmentLengths[i];
+                }
+                return Vector2.zero; // Valeur par défaut, ne devrait jamais être atteinte si tout est correct
             }
+
             // On ne devrait jamais arriver ici si tout est correct.
             throw new InvalidOperationException("Distance calculation failed.");
         }
