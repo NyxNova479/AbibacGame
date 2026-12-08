@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace AbibacGame.UI
 {
@@ -8,8 +9,10 @@ namespace AbibacGame.UI
     /// en allemand (« Mist, mein Stift! »). Survoler la bulle avec la souris montre la traduction.
     /// Les répliques viennent d'un BarkLibrary ; BarkPicker (exercice 9) évite les répétitions.
     ///
-    /// Affichage en IMGUI pour l'instant (comme les autres panneaux) : il passera en UI Toolkit avec le reste.
-    /// À placer sur le même GameObject que le GameLoop, la ClassroomView et le LessonDirector.
+    /// Affichage en UI Toolkit, dans le calque « world » du GameHud (style .bubble dans UI/GameHud.uss) :
+    /// chaque frame, on convertit la position de la tête (monde) en position dans le panneau.
+    /// La traduction apparaît au survol grâce au sélecteur USS « .bubble:hover .bubble-translation ».
+    /// À placer sur le même GameObject que le GameLoop, la ClassroomView, le LessonDirector et le GameHud.
     /// </summary>
     [RequireComponent(typeof(ClassroomView), typeof(LessonDirector))]
     public sealed class BarkDirector : MonoBehaviour
@@ -17,7 +20,7 @@ namespace AbibacGame.UI
         private sealed class Bubble
         {
             public Transform Speaker;
-            public BarkLine Line;
+            public VisualElement Element; // null si le HUD n'est pas là : la bulle existe sans être affichée
             public float TimeLeft;
         }
 
@@ -30,7 +33,8 @@ namespace AbibacGame.UI
         [Range(0f, 1f)] [SerializeField] private float _teacherChance = 0.35f;
         [Tooltip("Nombre de dernières répliques à ne pas répéter.")]
         [Min(0)] [SerializeField] private int _noRepeatWindow = 3;
-        [SerializeField] private float _bubbleMaxWidth = 220f;
+        [Tooltip("Hauteur de la pointe de la bulle au-dessus du centre de la personne (unités monde).")]
+        [SerializeField] private float _headOffset = 0.6f;
 
         private readonly List<Bubble> _bubbles = new List<Bubble>();
         private readonly System.Random _random = new System.Random();
@@ -41,14 +45,14 @@ namespace AbibacGame.UI
         private List<BarkLine> _teacherLines;
         private BarkPicker _studentPicker;
         private BarkPicker _teacherPicker;
+        private GameHud _hud;
         private float _nextBarkIn;
-        private GUIStyle _bubbleStyle;
-        private GUIStyle _translationStyle;
 
         private void Awake()
         {
             _view = GetComponent<ClassroomView>();
             _lessons = GetComponent<LessonDirector>();
+            _hud = GetComponent<GameHud>();
 
             if (_library == null)
             {
@@ -71,6 +75,7 @@ namespace AbibacGame.UI
                 _bubbles[i].TimeLeft -= Time.deltaTime;
                 if (_bubbles[i].TimeLeft <= 0f || _bubbles[i].Speaker == null || !_bubbles[i].Speaker.gameObject.activeInHierarchy)
                 {
+                    _bubbles[i].Element?.RemoveFromHierarchy();
                     _bubbles.RemoveAt(i);
                 }
             }
@@ -90,14 +95,14 @@ namespace AbibacGame.UI
 
             if (teacherSpeaks)
             {
-                Say(teacher, _teacherLines[_teacherPicker.PickIndex()]);
+                Say(teacher, _teacherLines[_teacherPicker.PickIndex()], isTeacher: true);
                 return;
             }
 
             Transform student = RandomPresentStudent();
             if (student != null && _studentPicker != null)
             {
-                Say(student, _studentLines[_studentPicker.PickIndex()]);
+                Say(student, _studentLines[_studentPicker.PickIndex()], isTeacher: false);
             }
         }
 
@@ -129,41 +134,60 @@ namespace AbibacGame.UI
             return false;
         }
 
-        private void Say(Transform speaker, BarkLine line)
+        private void Say(Transform speaker, BarkLine line, bool isTeacher)
         {
-            _bubbles.Add(new Bubble { Speaker = speaker, Line = line, TimeLeft = _bubbleDuration });
+            _bubbles.Add(new Bubble { Speaker = speaker, Element = CreateElement(line, isTeacher), TimeLeft = _bubbleDuration });
+        }
+
+        // Une bulle = un cadre (.bubble) avec la réplique en allemand et sa traduction (cachée hors survol).
+        private VisualElement CreateElement(BarkLine line, bool isTeacher)
+        {
+            VisualElement layer = _hud != null ? _hud.WorldLayer : null;
+            if (layer == null)
+            {
+                return null;
+            }
+
+            var bubble = new VisualElement();
+            bubble.AddToClassList("bubble");
+            bubble.EnableInClassList("teacher", isTeacher);
+
+            var german = new Label(line.German);
+            german.AddToClassList("bubble-text");
+            bubble.Add(german);
+
+            var french = new Label(line.French);
+            french.AddToClassList("bubble-translation");
+            bubble.Add(french);
+
+            layer.Add(bubble);
+            return bubble;
         }
 
         private float RandomDelay() => Mathf.Lerp(_delayRange.x, _delayRange.y, (float)_random.NextDouble());
 
-        private void OnGUI()
+        // Après les déplacements de la frame (LessonDirector, caméra) : la bulle suit la tête sans retard.
+        private void LateUpdate()
         {
             Camera camera = Camera.main;
-            if (camera == null || _bubbles.Count == 0)
+            if (camera == null)
             {
                 return;
             }
 
-            _bubbleStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 13, alignment = TextAnchor.MiddleCenter };
-            _translationStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 12, fontStyle = FontStyle.Italic };
-
             foreach (Bubble bubble in _bubbles)
             {
-                // Monde → écran : au-dessus de la tête. En IMGUI, y = 0 est EN HAUT de l'écran, d'où Screen.height − y.
-                Vector3 screen = camera.WorldToScreenPoint(bubble.Speaker.position + Vector3.up * 0.7f);
-                var content = new GUIContent(bubble.Line.German);
-                float width = Mathf.Min(_bubbleMaxWidth, _bubbleStyle.CalcSize(content).x + 12f);
-                float height = _bubbleStyle.CalcHeight(content, width);
-                var rect = new Rect(screen.x - width / 2f, Screen.height - screen.y - height, width, height);
-                GUI.Box(rect, content, _bubbleStyle);
-
-                // Survol : la traduction apparaît juste en dessous.
-                if (rect.Contains(Event.current.mousePosition))
+                if (bubble.Element?.panel == null)
                 {
-                    var translation = new GUIContent(bubble.Line.French);
-                    float translationHeight = _translationStyle.CalcHeight(translation, width);
-                    GUI.Box(new Rect(rect.x, rect.yMax + 2f, width, translationHeight), translation, _translationStyle);
+                    continue;
                 }
+
+                // Monde → panneau UI Toolkit (origine en haut à gauche, unités du panneau mis à l'échelle).
+                // Le translate -50% -100% du USS ancre la bulle par le milieu de son bord bas.
+                Vector3 head = bubble.Speaker.position + Vector3.up * _headOffset;
+                Vector2 position = RuntimePanelUtils.CameraTransformWorldToPanel(bubble.Element.panel, head, camera);
+                bubble.Element.style.left = position.x;
+                bubble.Element.style.top = position.y;
             }
         }
     }

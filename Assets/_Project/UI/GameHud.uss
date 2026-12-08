@@ -24,11 +24,27 @@
     flex-grow: 1;
 }
 
+.world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
 .body {
     flex-grow: 1;
     flex-direction: row;
-    align-items: flex-start;
     margin-top: 12px;
+}
+
+.room-area {
+    flex-grow: 1;
+}
+
+.side {
+    width: 460px;
+    margin-left: 12px;
 }
 
 .card {
@@ -39,12 +55,8 @@
     border-radius: 6px;
 }
 
-.timetable {
-    width: 460px;
-}
-
 .teachers {
-    width: 290px;
+    margin-top: 12px;
 }
 
 .card-title {
@@ -123,4 +135,42 @@
 
 .unity-button:disabled {
     opacity: 0.5;
+}
+
+/* Bulles de dialogue : ancrées par le bas au milieu (translate), au-dessus de la tête qui parle. */
+.bubble {
+    position: absolute;
+    max-width: 280px;
+    padding: 6px 12px;
+    translate: -50% -100%;
+    background-color: #F5ECD7;
+    border-width: 3px;
+    border-color: #222034;
+    border-radius: 10px;
+}
+
+.bubble.teacher {
+    border-color: #52825A;
+}
+
+.bubble-text {
+    font-size: 20px;
+    -unity-font-style: bold;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.bubble-translation {
+    display: none;
+    margin-top: 2px;
+    font-size: 16px;
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+.bubble:hover .bubble-translation {
+    display: flex;
 }
