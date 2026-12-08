@@ -15,7 +15,7 @@ namespace AbibacGame.UI
     [RequireComponent(typeof(GameLoop))]
     public sealed class TeacherPlanningPanel : MonoBehaviour
     {
-        [SerializeField] private float _panelWidth = 360f;
+        [SerializeField] private float _panelWidth = 300f;
 
         private GameLoop _gameLoop;
         private Vector2 _scroll;

@@ -26,17 +26,21 @@ namespace AbibacGame.UI
         public const int FurnitureOrder = 1;
         public const int PersonOrder = 2;
         public const int MarkerOrder = 3;
+        public const int FadeOrder = 100;
 
         // Profondeur de l'avant de la salle (bureau du prof + tableau), en nombre de rangées.
         private const float FrontRows = 1.5f;
 
+        // Espace libre derrière la dernière rangée (unités monde) : les élèves assis et la ronde du prof y passent.
+        private const float BackMargin = 0.9f;
+
         [Header("Disposition (unités monde, 16 px = 1 unité)")]
         [Tooltip("Distance entre deux tables.")]
-        [Min(0.5f)] [SerializeField] private float _seatSpacing = 1.5f;
+        [Min(0.5f)] [SerializeField] private float _seatSpacing = 1.75f;
         [SerializeField] private Vector2 _deskSize = new Vector2(1f, 1f);
         [SerializeField] private Vector2 _personSize = new Vector2(0.9f, 0.9f);
         [Tooltip("Marge autour de la salle quand la caméra la cadre.")]
-        [Min(0f)] [SerializeField] private float _cameraMargin = 1f;
+        [Min(0f)] [SerializeField] private float _cameraMargin = 0.4f;
         [Tooltip("Caméra à cadrer. Vide : Camera.main.")]
         [SerializeField] private Camera _camera;
 
@@ -69,6 +73,7 @@ namespace AbibacGame.UI
         private Sprite _pixelSprite;
         private SpriteRenderer _floor;
         private SpriteRenderer _poster;
+        private SpriteRenderer _fade;
 
         /// <summary>Parent de tous les objets de la salle ; les positions publiques sont locales à lui.</summary>
         public Transform Root { get; private set; }
@@ -136,6 +141,15 @@ namespace AbibacGame.UI
             _present[studentIndex] = present;
             Refresh();
         }
+
+        /// <summary>Voile noir sur la salle : 0 = invisible, 1 = salle entièrement noire (fondu au changement de salle).</summary>
+        public void SetFade(float alpha)
+        {
+            _fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(alpha));
+        }
+
+        /// <summary>Nombre d'élèves (avec ou sans place), dans l'ordre de GameLoop.Students.</summary>
+        public int StudentCount => _studentRoots.Count;
 
         /// <summary>Objet racine de l'élève (à déplacer), ou null s'il n'a pas de place.</summary>
         public Transform StudentRoot(int studentIndex) => _studentRoots[studentIndex];
@@ -227,15 +241,27 @@ namespace AbibacGame.UI
             DoorPosition = new Vector2(left + 0.5f, frontY - 0.4f);
             BoardSpot = new Vector2(roomCenter.x - 0.9f, frontY);
 
-            // Ronde : du tableau vers l'allée de gauche, le fond de la salle, l'allée de droite, puis retour au tableau.
-            float backY = DeskPosition(new Seat(seating.Rows - 1, 0)).y - _seatSpacing * 0.6f;
+            // Ronde : du tableau vers une allée à gauche, derrière la dernière rangée, une allée à droite,
+            // puis retour au tableau. Les allées passent ENTRE les colonnes de tables, et le fond de la ronde
+            // reste dans la marge arrière de la salle (le prof ne sort plus de l'écran).
+            float bottom = roomCenter.y - roomSize.y / 2f;
+            float backY = bottom + _personSize.y * 0.5f + 0.05f;
             float aisleFrontY = frontY - _seatSpacing * 0.5f;
+            float leftAisle = seating.Columns >= 2
+                ? (DeskPosition(new Seat(0, 0)).x + DeskPosition(new Seat(0, 1)).x) / 2f
+                : left + 0.3f;
+            float rightAisle = seating.Columns >= 2
+                ? (DeskPosition(new Seat(0, seating.Columns - 2)).x + DeskPosition(new Seat(0, seating.Columns - 1)).x) / 2f
+                : right - 0.3f;
             _patrolWaypoints.Clear();
             _patrolWaypoints.Add(BoardSpot);
-            _patrolWaypoints.Add(new Vector2(left + 0.3f, aisleFrontY));
-            _patrolWaypoints.Add(new Vector2(left + 0.3f, backY));
-            _patrolWaypoints.Add(new Vector2(right - 0.3f, backY));
-            _patrolWaypoints.Add(new Vector2(right - 0.3f, aisleFrontY));
+            _patrolWaypoints.Add(new Vector2(leftAisle, aisleFrontY));
+            _patrolWaypoints.Add(new Vector2(leftAisle, backY));
+            _patrolWaypoints.Add(new Vector2(rightAisle, backY));
+            _patrolWaypoints.Add(new Vector2(rightAisle, aisleFrontY));
+
+            // Voile du fondu : couvre toute la salle, au-dessus de tout, invisible au départ.
+            _fade = CreateSprite("Fade", roomCenter, roomSize + Vector2.one * 0.2f, null, Color.clear, FadeOrder);
 
             for (int row = 0; row < seating.Rows; row++)
             {
@@ -282,13 +308,13 @@ namespace AbibacGame.UI
         }
 
         // La salle couvre toutes les tables (une case de _seatSpacing chacune), plus une bande en haut
-        // de FrontRows « rangées » pour le bureau du prof et le tableau.
+        // de FrontRows « rangées » pour le bureau du prof et le tableau, et une marge arrière.
         private Vector2 RoomSize(SeatingPlan seating) =>
-            new Vector2(seating.Columns * _seatSpacing, (seating.Rows + FrontRows) * _seatSpacing);
+            new Vector2(seating.Columns * _seatSpacing, (seating.Rows + FrontRows) * _seatSpacing + BackMargin);
 
         private Vector2 RoomCenter(SeatingPlan seating)
         {
-            float bottom = -(seating.Rows - 0.5f) * _seatSpacing;   // bas de la dernière rangée
+            float bottom = -(seating.Rows - 0.5f) * _seatSpacing - BackMargin; // marge derrière la dernière rangée
             float top = (FrontRows + 0.5f) * _seatSpacing;          // haut de la rangée 0 + bande avant
             return new Vector2(0f, (top + bottom) / 2f);
         }

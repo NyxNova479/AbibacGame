@@ -62,6 +62,7 @@ namespace AbibacGame.Editor
             {
                 AssignToGameLoop(gameLoop, definitions);
                 AssignClassroomSprites(gameLoop.gameObject);
+                AssignBarkLibrary(gameLoop.gameObject);
             }
 
             string assignMessage = gameLoop != null
@@ -132,6 +133,21 @@ namespace AbibacGame.Editor
             FindOrThrow(serialized, "_historyRoom._poster").objectReferenceValue = LoadSprite("PosterHistory");
             FindOrThrow(serialized, "_literatureRoom._floor").objectReferenceValue = LoadSprite("FloorLiterature");
             FindOrThrow(serialized, "_literatureRoom._poster").objectReferenceValue = LoadSprite("PosterLiterature");
+            serialized.ApplyModifiedProperties();
+        }
+
+        // Branche la bibliothèque de répliques sur le BarkDirector de l'objet sélectionné, s'il existe.
+        private static void AssignBarkLibrary(GameObject target)
+        {
+            var barks = target.GetComponent<AbibacGame.UI.BarkDirector>();
+            if (barks == null)
+            {
+                return;
+            }
+
+            var serialized = new SerializedObject(barks);
+            FindOrThrow(serialized, "_library").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<AbibacGame.UI.BarkLibrary>(DataFolder + "/Barks/Repliques.asset");
             serialized.ApplyModifiedProperties();
         }
 

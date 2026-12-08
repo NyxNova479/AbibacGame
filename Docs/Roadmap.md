@@ -113,3 +113,22 @@ Choisi par Mathis après le proto : rendre la classe vivante. Ces deux classes s
 - Ensuite (plomberie, Claude) : sprites provisoires, prof affiché qui suit son cerveau et sa ronde, cours qui s'enchaînent selon le planning avec changement de salle, élèves qui entrent.
 
 Filtre le Test Runner sur la catégorie `Exercice8`. Branche `exercice-8`, puis PR.
+
+## Exercice 9 : choisir une réplique sans se répéter (bulles de dialogue)
+
+Les élèves et les profs disent de temps en temps une petite phrase en allemand (« Mist, mein Stift! »), avec la traduction au survol. Les répliques sont dans `Data/Barks/Repliques.asset` : ajoutes-en !
+
+- **9, `BarkPicker`** (`UI/`) : tirer au hasard la prochaine réplique sans répéter les dernières. Le hasard est **injecté** (`System.Random` avec une graine dans les tests) pour rester testable. Tests `BarkPickerTests`.
+- Plomberie (Claude, déjà faite) : `BarkDirector` choisit qui parle et dessine les bulles. Ajoute-le sur l'objet GameLoop **après** l'exercice 9, puis relance *Abibac > Créer la classe d'exemple* pour brancher les répliques.
+
+Filtre le Test Runner sur la catégorie `Exercice9`. Branche `exercice-9`, puis PR.
+
+## Exercice 10 : l'emploi du temps de la semaine
+
+Décidé par Mathis : la semaine devient une suite de **créneaux de cours**. Dans chaque créneau, on choisit une action parmi celles du prof qui le tient ; « Semaine suivante » joue les cours dans l'ordre.
+
+- **10a, `WeekTimetable<TAction>`** (`Simulation/`) : les créneaux, leur prof et l'action placée. Ta première classe **générique**. Tests `WeekTimetableTests`.
+- **10b, `TimetableAffordability`** (`Simulation/`) : quels créneaux on peut payer, dans l'ordre, avec l'énergie des profs et le budget partagé. Réutilise ton `TeacherWeek` et ton `SectionBudget`. Tests `TimetableAffordabilityTests`.
+- Ensuite (plomberie, Claude) : l'emploi du temps dans le `GameLoop` et dans les données, le `LessonDirector` qui joue les créneaux dans l'ordre, et la nouvelle UI en UI Toolkit.
+
+Filtre le Test Runner sur la catégorie `Exercice10`. Branche `exercice-10`, puis PR.
