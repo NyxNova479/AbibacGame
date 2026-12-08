@@ -148,6 +148,9 @@ namespace AbibacGame.UI
             _fade.color = new Color(0f, 0f, 0f, Mathf.Clamp01(alpha));
         }
 
+        /// <summary>Nombre d'élèves (avec ou sans place), dans l'ordre de GameLoop.Students.</summary>
+        public int StudentCount => _studentRoots.Count;
+
         /// <summary>Objet racine de l'élève (à déplacer), ou null s'il n'a pas de place.</summary>
         public Transform StudentRoot(int studentIndex) => _studentRoots[studentIndex];
 

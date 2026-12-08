@@ -38,6 +38,10 @@ namespace AbibacGame.UI
         private Transform _teacherRoot;
         private int _nextTeacher;
 
+        /// <summary>Le prof affiché, s'il est dans la salle en ce moment ; sinon null.</summary>
+        public Transform TeacherInRoom =>
+            _teacherRoot != null && _teacherRoot.gameObject.activeInHierarchy ? _teacherRoot : null;
+
         private void Awake()
         {
             _gameLoop = GetComponent<GameLoop>();

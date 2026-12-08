@@ -113,3 +113,12 @@ Choisi par Mathis après le proto : rendre la classe vivante. Ces deux classes s
 - Ensuite (plomberie, Claude) : sprites provisoires, prof affiché qui suit son cerveau et sa ronde, cours qui s'enchaînent selon le planning avec changement de salle, élèves qui entrent.
 
 Filtre le Test Runner sur la catégorie `Exercice8`. Branche `exercice-8`, puis PR.
+
+## Exercice 9 : choisir une réplique sans se répéter (bulles de dialogue)
+
+Les élèves et les profs disent de temps en temps une petite phrase en allemand (« Mist, mein Stift! »), avec la traduction au survol. Les répliques sont dans `Data/Barks/Repliques.asset` : ajoutes-en !
+
+- **9, `BarkPicker`** (`UI/`) : tirer au hasard la prochaine réplique sans répéter les dernières. Le hasard est **injecté** (`System.Random` avec une graine dans les tests) pour rester testable. Tests `BarkPickerTests`.
+- Plomberie (Claude, déjà faite) : `BarkDirector` choisit qui parle et dessine les bulles. Ajoute-le sur l'objet GameLoop **après** l'exercice 9, puis relance *Abibac > Créer la classe d'exemple* pour brancher les répliques.
+
+Filtre le Test Runner sur la catégorie `Exercice9`. Branche `exercice-9`, puis PR.
