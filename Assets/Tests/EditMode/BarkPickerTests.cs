@@ -35,7 +35,7 @@ namespace AbibacGame.Tests.EditMode
             {
                 int index = picker.PickIndex();
                 int start = Math.Max(0, history.Count - 2);
-                Assert.That(history.GetRange(start, history.Count - start), Does.Not.Contain(index),
+                Assert.That(history.GetRange(start, history.Count - start), Does.Not.Contain(index.ToString()),
                     $"Tirage {i} : {index} vient déjà d'être dit.");
                 history.Add(index);
             }
