@@ -6,32 +6,50 @@ using UnityEngine;
 namespace AbibacGame.UI
 {
     /// <summary>
-    /// Vue top-down de la salle de classe, en placeholders « pixel art » : un carré par table,
-    /// un carré par élève coloré selon sa motivation (MotivationPalette), un petit marqueur rouge
-    /// au-dessus des élèves qui décrochent. Le tableau est en haut, la rangée 0 juste en dessous.
+    /// Vue top-down de la salle de classe : sol, tableau, affiche, porte, bureau du prof, une table par place,
+    /// et un élève par place, teinté selon sa motivation (MotivationPalette), avec un marqueur rouge s'il décroche.
+    /// Le tableau est en haut, la rangée 0 juste en dessous, la porte à gauche.
     ///
-    /// Séparation vue / simulation : cette classe ne fait que LIRE le GameLoop (élèves, plan de classe)
-    /// et se redessine quand une semaine est simulée. Elle ne modifie jamais l'état des élèves.
+    /// Séparation vue / simulation : cette classe ne fait que LIRE le GameLoop et se redessine à chaque semaine.
+    /// Elle ne fait bouger personne : c'est LessonDirector qui fait entrer et sortir élèves et profs, avec
+    /// les positions publiques d'ici (TryGetSeatPosition, DoorPosition, BoardSpot, PatrolWaypoints).
     ///
-    /// Les sprites sont générés au lancement (texture blanche 1×1 teintée) : pas d'asset à créer.
-    /// On les remplacera par de vrais sprites pixel art plus tard sans toucher au reste.
-    /// À placer sur le même GameObject que le GameLoop.
+    /// Sprites : ceux d'Art/Sprites (le menu Abibac > Créer la classe d'exemple les branche). Sans sprite,
+    /// un carré de couleur généré par code le remplace, donc la vue marche toujours.
+    /// Toutes les positions sont LOCALES à <see cref="Root"/>.
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
     public sealed class ClassroomView : MonoBehaviour
     {
-        [Header("Disposition (unités monde)")]
-        [Tooltip("Distance entre deux tables, en unités monde.")]
+        // Ordre d'affichage : le sol tout au fond, les personnes et marqueurs devant.
+        public const int FloorOrder = 0;
+        public const int FurnitureOrder = 1;
+        public const int PersonOrder = 2;
+        public const int MarkerOrder = 3;
+
+        // Profondeur de l'avant de la salle (bureau du prof + tableau), en nombre de rangées.
+        private const float FrontRows = 1.5f;
+
+        [Header("Disposition (unités monde, 16 px = 1 unité)")]
+        [Tooltip("Distance entre deux tables.")]
         [Min(0.5f)] [SerializeField] private float _seatSpacing = 1.5f;
-        [SerializeField] private Vector2 _deskSize = new Vector2(1.1f, 0.7f);
-        [SerializeField] private Vector2 _studentSize = new Vector2(0.5f, 0.5f);
+        [SerializeField] private Vector2 _deskSize = new Vector2(1f, 1f);
+        [SerializeField] private Vector2 _personSize = new Vector2(0.9f, 0.9f);
         [Tooltip("Marge autour de la salle quand la caméra la cadre.")]
         [Min(0f)] [SerializeField] private float _cameraMargin = 1f;
         [Tooltip("Caméra à cadrer. Vide : Camera.main.")]
         [SerializeField] private Camera _camera;
 
+        [Header("Sprites (vides = carrés de couleur)")]
+        [SerializeField] private Sprite _studentSprite;
+        [SerializeField] private Sprite _deskSprite;
+        [SerializeField] private Sprite _teacherDeskSprite;
+        [SerializeField] private Sprite _boardSprite;
+        [SerializeField] private Sprite _doorSprite;
+        [SerializeField] private RoomTheme _historyRoom = new RoomTheme(new Color(0.86f, 0.80f, 0.68f));
+        [SerializeField] private RoomTheme _literatureRoom = new RoomTheme(new Color(0.77f, 0.82f, 0.87f));
+
         [Header("Couleurs")]
-        [SerializeField] private Color _floorColor = new Color(0.86f, 0.80f, 0.68f);
         [SerializeField] private Color _deskColor = new Color(0.55f, 0.38f, 0.24f);
         [SerializeField] private Color _boardColor = new Color(0.18f, 0.32f, 0.24f);
         [SerializeField] private Color _teacherDeskColor = new Color(0.42f, 0.27f, 0.16f);
@@ -40,33 +58,44 @@ namespace AbibacGame.UI
         [SerializeField] private Color _highMotivation = new Color(0.30f, 0.80f, 0.40f);
         [SerializeField] private Color _atRiskMarkerColor = Color.red;
 
-        // Ordre d'affichage : le sol tout au fond, les élèves et marqueurs devant.
-        private const int FloorOrder = 0;
-        private const int FurnitureOrder = 1;
-        private const int StudentOrder = 2;
-        private const int MarkerOrder = 3;
-
-        // Profondeur de l'avant de la salle (bureau du prof + tableau), en nombre de rangées.
-        private const float FrontRows = 1.5f;
-
-        private readonly List<SpriteRenderer> _studentRenderers = new List<SpriteRenderer>();
+        private readonly List<Transform> _studentRoots = new List<Transform>();
+        private readonly List<SpriteRenderer> _studentBodies = new List<SpriteRenderer>();
         private readonly List<GameObject> _atRiskMarkers = new List<GameObject>();
+        private readonly List<bool> _present = new List<bool>();
+        private readonly List<Vector2> _patrolWaypoints = new List<Vector2>();
 
         private GameLoop _gameLoop;
-        private Texture2D _texture;
-        private Sprite _sprite;
-        private Transform _root;
+        private Texture2D _pixelTexture;
+        private Sprite _pixelSprite;
+        private SpriteRenderer _floor;
+        private SpriteRenderer _poster;
+
+        /// <summary>Parent de tous les objets de la salle ; les positions publiques sont locales à lui.</summary>
+        public Transform Root { get; private set; }
+
+        /// <summary>Juste à l'intérieur de la porte, à gauche de la salle.</summary>
+        public Vector2 DoorPosition { get; private set; }
+
+        /// <summary>Où le prof se tient pour faire cours, devant le tableau.</summary>
+        public Vector2 BoardSpot { get; private set; }
+
+        /// <summary>Ronde du prof : part du tableau, longe les tables et revient au tableau.</summary>
+        public IReadOnlyList<Vector2> PatrolWaypoints => _patrolWaypoints;
+
+        public ClassroomKind CurrentRoom { get; private set; } = ClassroomKind.History;
 
         private void Awake()
         {
             _gameLoop = GetComponent<GameLoop>();
             CreatePixelSprite();
+            // Construite dans Awake (et non Start) pour que LessonDirector trouve la salle prête dans son Start.
+            // Possible car GameLoop passe avant : voir [DefaultExecutionOrder] sur GameLoop.
+            BuildRoom();
         }
 
-        // Start : le GameLoop a créé élèves et plan de classe dans son Awake (voir SimulationDebugPanel).
         private void Start()
         {
-            BuildRoom();
+            ShowRoom(ClassroomKind.History);
             Refresh();
             FrameCamera();
             _gameLoop.WeekSimulated += HandleWeekSimulated;
@@ -80,8 +109,63 @@ namespace AbibacGame.UI
             }
 
             // Créés par code, donc pas détruits automatiquement avec la scène.
-            Destroy(_sprite);
-            Destroy(_texture);
+            Destroy(_pixelSprite);
+            Destroy(_pixelTexture);
+        }
+
+        /// <summary>Change le décor (sol et affiche) selon la matière du cours.</summary>
+        public void ShowRoom(ClassroomKind room)
+        {
+            CurrentRoom = room;
+            RoomTheme theme = room == ClassroomKind.History ? _historyRoom : _literatureRoom;
+
+            _floor.sprite = theme.Floor != null ? theme.Floor : _pixelSprite;
+            _floor.color = theme.Floor != null ? Color.white : theme.FallbackFloorColor;
+            _floor.size = RoomSize(_gameLoop.Seating); // le mode Tiled garde la taille, on la réapplique par sécurité
+
+            _poster.sprite = theme.Poster;
+            _poster.enabled = theme.Poster != null;
+        }
+
+        /// <summary>
+        /// Montre ou cache un élève qui est sorti de la salle (entre deux cours). Ne concerne pas les élèves
+        /// partis de la section : eux restent cachés quoi qu'il arrive.
+        /// </summary>
+        public void SetStudentPresent(int studentIndex, bool present)
+        {
+            _present[studentIndex] = present;
+            Refresh();
+        }
+
+        /// <summary>Objet racine de l'élève (à déplacer), ou null s'il n'a pas de place.</summary>
+        public Transform StudentRoot(int studentIndex) => _studentRoots[studentIndex];
+
+        /// <summary>Position de l'élève assis à sa place, ou false s'il n'a pas de place.</summary>
+        public bool TryGetSeatPosition(int studentIndex, out Vector2 position)
+        {
+            if (!_gameLoop.Seating.TryGetSeat(studentIndex, out Seat seat))
+            {
+                position = default;
+                return false;
+            }
+
+            // L'élève est assis juste derrière sa table (plus bas à l'écran).
+            position = DeskPosition(seat) + new Vector2(0f, -_deskSize.y * 0.45f);
+            return true;
+        }
+
+        /// <summary>
+        /// Crée une « personne » (prof, élève) : un objet racine non mis à l'échelle, avec un corps en sprite.
+        /// On déplace la racine ; le corps garde sa taille.
+        /// </summary>
+        public SpriteRenderer CreatePerson(string objectName, Sprite sprite, Color fallbackColor, out Transform root)
+        {
+            root = new GameObject(objectName).transform;
+            root.SetParent(Root, false);
+
+            SpriteRenderer body = CreateSprite("Body", Vector2.zero, _personSize, sprite, fallbackColor, PersonOrder);
+            body.transform.SetParent(root, false);
+            return body;
         }
 
         private void HandleWeekSimulated(IReadOnlyList<StudentWeekReport> reports) => Refresh();
@@ -90,22 +174,22 @@ namespace AbibacGame.UI
         private void Refresh()
         {
             IReadOnlyList<StudentState> students = _gameLoop.Students;
-            for (int i = 0; i < _studentRenderers.Count; i++)
+            for (int i = 0; i < _studentRoots.Count; i++)
             {
-                if (_studentRenderers[i] == null)
+                if (_studentRoots[i] == null)
                 {
                     continue; // élève sans place : rien à dessiner
                 }
 
-                // Élève parti : sa table reste vide.
-                bool hasLeft = _gameLoop.HasLeft(i);
-                _studentRenderers[i].gameObject.SetActive(!hasLeft);
-                if (hasLeft)
+                // Élève parti de la section (sa table reste vide) ou sorti entre deux cours : caché.
+                bool visible = _present[i] && !_gameLoop.HasLeft(i);
+                _studentRoots[i].gameObject.SetActive(visible);
+                if (!visible)
                 {
                     continue;
                 }
 
-                _studentRenderers[i].color = MotivationPalette.Evaluate(
+                _studentBodies[i].color = MotivationPalette.Evaluate(
                     students[i].Motivation, _lowMotivation, _midMotivation, _highMotivation);
                 _atRiskMarkers[i].SetActive(_gameLoop.IsAtRisk(i));
             }
@@ -113,59 +197,85 @@ namespace AbibacGame.UI
 
         private void BuildRoom()
         {
-            _root = new GameObject("Classroom").transform;
-            _root.SetParent(transform, false);
+            Root = new GameObject("Classroom").transform;
+            Root.SetParent(transform, false);
 
             SeatingPlan seating = _gameLoop.Seating;
             Vector2 roomSize = RoomSize(seating);
             Vector2 roomCenter = RoomCenter(seating);
+            float top = roomCenter.y + roomSize.y / 2f;
+            float left = roomCenter.x - roomSize.x / 2f;
+            float right = roomCenter.x + roomSize.x / 2f;
+            float frontY = DeskPosition(new Seat(0, 0)).y + _seatSpacing; // ligne du bureau du prof
 
-            CreateQuad("Floor", roomCenter, roomSize, _floorColor, FloorOrder);
+            // Sol en mode Tiled : la tuile 16 px se répète sur toute la salle (sprite importé en FullRect).
+            _floor = CreateSprite("Floor", roomCenter, Vector2.one, null, Color.white, FloorOrder);
+            _floor.drawMode = SpriteDrawMode.Tiled;
+            _floor.size = roomSize;
 
-            // Tableau tout en haut, bureau du prof entre le tableau et la rangée 0.
-            float topY = roomCenter.y + roomSize.y / 2f;
-            CreateQuad("Board", new Vector2(roomCenter.x, topY - 0.25f),
-                new Vector2(roomSize.x * 0.6f, 0.3f), _boardColor, FurnitureOrder);
-            CreateQuad("TeacherDesk", new Vector2(roomCenter.x, SeatPosition(new Seat(0, 0), seating).y + _seatSpacing),
-                new Vector2(_deskSize.x * 1.5f, _deskSize.y), _teacherDeskColor, FurnitureOrder);
+            float boardWidth = Mathf.Min(roomSize.x * 0.6f, 3f);
+            CreateSprite("Board", new Vector2(roomCenter.x, top - 0.35f), new Vector2(boardWidth, boardWidth / 3f),
+                _boardSprite, _boardColor, FurnitureOrder);
+            _poster = CreateSprite("Poster", new Vector2(right - 0.7f, top - 0.5f), new Vector2(0.8f, 0.8f),
+                null, Color.white, FurnitureOrder);
+
+            CreateSprite("TeacherDesk", new Vector2(roomCenter.x + 0.6f, frontY), new Vector2(_deskSize.x * 2f, _deskSize.y),
+                _teacherDeskSprite, _teacherDeskColor, FurnitureOrder);
+            CreateSprite("Door", new Vector2(left + 0.5f, frontY + 0.1f), new Vector2(1f, 2f),
+                _doorSprite, _deskColor, FurnitureOrder);
+
+            DoorPosition = new Vector2(left + 0.5f, frontY - 0.4f);
+            BoardSpot = new Vector2(roomCenter.x - 0.9f, frontY);
+
+            // Ronde : du tableau vers l'allée de gauche, le fond de la salle, l'allée de droite, puis retour au tableau.
+            float backY = DeskPosition(new Seat(seating.Rows - 1, 0)).y - _seatSpacing * 0.6f;
+            float aisleFrontY = frontY - _seatSpacing * 0.5f;
+            _patrolWaypoints.Clear();
+            _patrolWaypoints.Add(BoardSpot);
+            _patrolWaypoints.Add(new Vector2(left + 0.3f, aisleFrontY));
+            _patrolWaypoints.Add(new Vector2(left + 0.3f, backY));
+            _patrolWaypoints.Add(new Vector2(right - 0.3f, backY));
+            _patrolWaypoints.Add(new Vector2(right - 0.3f, aisleFrontY));
 
             for (int row = 0; row < seating.Rows; row++)
             {
                 for (int column = 0; column < seating.Columns; column++)
                 {
                     var seat = new Seat(row, column);
-                    CreateQuad($"Desk {seat}", SeatPosition(seat, seating), _deskSize, _deskColor, FurnitureOrder);
+                    CreateSprite($"Desk {seat}", DeskPosition(seat), _deskSize, _deskSprite, _deskColor, FurnitureOrder);
                 }
             }
 
             IReadOnlyList<StudentState> students = _gameLoop.Students;
             for (int i = 0; i < students.Count; i++)
             {
-                if (!seating.TryGetSeat(i, out Seat seat))
+                if (!TryGetSeatPosition(i, out Vector2 position))
                 {
-                    _studentRenderers.Add(null);
+                    _studentRoots.Add(null);
+                    _studentBodies.Add(null);
                     _atRiskMarkers.Add(null);
+                    _present.Add(false);
                     continue;
                 }
 
-                // L'élève est un peu « derrière » sa table (plus bas à l'écran), comme assis sur sa chaise.
-                Vector2 position = SeatPosition(seat, seating) + new Vector2(0f, -_deskSize.y * 0.5f);
-                SpriteRenderer student = CreateQuad(students[i].Name, position, _studentSize, Color.white, StudentOrder);
-                _studentRenderers.Add(student);
+                SpriteRenderer body = CreatePerson(students[i].Name, _studentSprite, Color.white, out Transform root);
+                root.localPosition = position;
 
-                SpriteRenderer marker = CreateQuad("AtRisk", Vector2.zero, new Vector2(0.15f, 0.15f),
-                    _atRiskMarkerColor, MarkerOrder);
-                marker.transform.SetParent(student.transform, false);
-                // En coordonnées locales de l'élève (dont l'échelle vaut _studentSize) : juste au-dessus de sa tête.
-                marker.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-                marker.transform.localScale = new Vector3(0.15f / _studentSize.x, 0.15f / _studentSize.y, 1f);
+                SpriteRenderer marker = CreateSprite("AtRisk", new Vector2(0f, _personSize.y * 0.65f),
+                    new Vector2(0.15f, 0.15f), null, _atRiskMarkerColor, MarkerOrder);
+                marker.transform.SetParent(root, false);
+
+                _studentRoots.Add(root);
+                _studentBodies.Add(body);
                 _atRiskMarkers.Add(marker.gameObject);
+                _present.Add(true);
             }
         }
 
         /// <summary>Centre de la table : colonnes de gauche à droite, rangées du haut (tableau) vers le bas.</summary>
-        private Vector2 SeatPosition(Seat seat, SeatingPlan seating)
+        private Vector2 DeskPosition(Seat seat)
         {
+            SeatingPlan seating = _gameLoop.Seating;
             float x = (seat.Column - (seating.Columns - 1) / 2f) * _seatSpacing;
             float y = -seat.Row * _seatSpacing;
             return new Vector2(x, y);
@@ -202,29 +312,38 @@ namespace AbibacGame.UI
             target.orthographicSize = Mathf.Max(size.y / 2f, size.x / 2f / target.aspect);
         }
 
-        private SpriteRenderer CreateQuad(string objectName, Vector2 position, Vector2 size, Color color, int sortingOrder)
+        /// <summary>
+        /// Crée un SpriteRenderer de la taille voulue (en unités monde). Avec un sprite : couleurs d'origine,
+        /// étiré à la taille. Sans sprite : un carré de la couleur de secours.
+        /// </summary>
+        private SpriteRenderer CreateSprite(string objectName, Vector2 position, Vector2 size, Sprite sprite,
+            Color fallbackColor, int sortingOrder)
         {
-            var quad = new GameObject(objectName);
-            quad.transform.SetParent(_root, false);
-            quad.transform.localPosition = position;
-            quad.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var item = new GameObject(objectName);
+            item.transform.SetParent(Root, false);
+            item.transform.localPosition = position;
 
-            var spriteRenderer = quad.AddComponent<SpriteRenderer>();
-            spriteRenderer.sprite = _sprite;
-            spriteRenderer.color = color;
+            Sprite shown = sprite != null ? sprite : _pixelSprite;
+            Vector2 spriteSize = shown.bounds.size;
+            item.transform.localScale = new Vector3(size.x / spriteSize.x, size.y / spriteSize.y, 1f);
+
+            var spriteRenderer = item.AddComponent<SpriteRenderer>();
+            spriteRenderer.sprite = shown;
+            spriteRenderer.color = sprite != null ? Color.white : fallbackColor;
             spriteRenderer.sortingOrder = sortingOrder;
             return spriteRenderer;
         }
 
         // Un pixel blanc de 1 unité monde : on le teinte (color) et on l'étire (localScale) à volonté.
-        // FilterMode.Point garde des bords nets, comme du pixel art.
+        // FilterMode.Point garde des bords nets ; FullRect permet de l'utiliser en mode Tiled (sol).
         private void CreatePixelSprite()
         {
-            _texture = new Texture2D(1, 1) { filterMode = FilterMode.Point, name = "ClassroomPixel" };
-            _texture.SetPixel(0, 0, Color.white);
-            _texture.Apply();
-            _sprite = Sprite.Create(_texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
-            _sprite.name = "ClassroomPixel";
+            _pixelTexture = new Texture2D(1, 1) { filterMode = FilterMode.Point, name = "ClassroomPixel" };
+            _pixelTexture.SetPixel(0, 0, Color.white);
+            _pixelTexture.Apply();
+            _pixelSprite = Sprite.Create(_pixelTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f,
+                0, SpriteMeshType.FullRect);
+            _pixelSprite.name = "ClassroomPixel";
         }
     }
 }

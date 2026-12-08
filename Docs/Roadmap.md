@@ -59,8 +59,8 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 1. Ouvre `Assets/Scenes/SampleScene`.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
 3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel`.
-4. Objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`) et les 3 profs (`Data/Teachers`) sont branchés sur le `GameLoop`.
-5. *Add Component* : `ClassroomView` (vue top-down de la salle), `TeacherPlanningPanel` (planning des profs, à droite) et `GameOverPanel` (écran de fin).
+4. Ajoute d'abord les composants de l'étape 5, puis, objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`) et les 3 profs (`Data/Teachers`) sont branchés sur le `GameLoop`, et les sprites d'`Art/Sprites` sur la `ClassroomView` et les profs. Les sprites provisoires se créent avec le menu *Abibac > Générer les sprites provisoires*, à lancer avant.
+5. *Add Component* : `ClassroomView` (vue top-down de la salle), `TeacherPlanningPanel` (planning des profs, à droite), `GameOverPanel` (écran de fin) et `LessonDirector` (cours animés, après l'exercice 8).
 6. Play. Dans le panneau de droite, clique sur des actions de profs pour la semaine, puis « Semaine suivante » (ou « +12 semaines »).
 7. La partie se termine par une défaite (budget à 0 ou plus d'un tiers de décrochés, jugés en fin de trimestre) ou, après la Terminale, par l'Abitur. Un élève sous le seuil de motivation 3 semaines déclenche l'alerte, 6 semaines et il quitte la section.
 8. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
