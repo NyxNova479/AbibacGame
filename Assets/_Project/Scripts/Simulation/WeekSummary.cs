@@ -31,7 +31,45 @@ namespace AbibacGame.Simulation
             int lessonsPlayed, int lessonsSkipped, float changeThreshold = 0.5f)
         {
             // TODO (Mathis) : valider, puis remplir toutes les propriétés ci-dessous.
-            throw new NotImplementedException("Exercice 11 : constructeur");
+            if (reports == null) throw new ArgumentNullException(nameof(reports));
+            if (eurosBefore < 0 || eurosAfter < 0 || lessonsPlayed < 0 || lessonsSkipped < 0 || changeThreshold < 0)
+                throw new ArgumentOutOfRangeException();
+
+
+
+            if (reports.Count == 0)
+            {
+                AverageMotivationDelta = 0;
+                AverageLevelGain = 0;
+            }
+
+
+            LessonsPlayed = lessonsPlayed;
+            LessonsSkipped = lessonsSkipped;
+
+            EurosSpent = eurosBefore - eurosAfter;
+            foreach (var report in reports)
+            {
+                AverageMotivationDelta += report.MotivationDelta;
+                AverageLevelGain += report.LevelGain;
+                if (report.MotivationDelta >= changeThreshold)
+                {
+                    ImprovedCount++;
+                    if (MostImprovedStudent == null || report.MotivationDelta > reports[0].MotivationDelta)
+                    {
+                        MostImprovedStudent = report.StudentName;
+                    }
+                }
+                else if (report.MotivationDelta <= -changeThreshold)
+                {
+                    DeclinedCount++;
+                }
+            }
+
+            AverageMotivationDelta /= reports.Count;
+            AverageLevelGain /= reports.Count;
+
+
         }
 
         public int LessonsPlayed { get; }
@@ -54,7 +92,16 @@ namespace AbibacGame.Simulation
         public static string FormatSigned(float value)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 11 : FormatSigned");
+            int rounded = (int)Math.Round(value, MidpointRounding.AwayFromZero);
+            if (rounded > 0)
+            {
+                return "+" + rounded;
+            }
+            else
+            {
+                return rounded.ToString();
+            }
+
         }
     }
 }
