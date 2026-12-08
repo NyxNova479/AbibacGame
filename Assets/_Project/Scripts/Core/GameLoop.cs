@@ -95,6 +95,13 @@ namespace AbibacGame.Core
 
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
+        /// <summary>
+        /// Bilan de la dernière semaine jouée (exercice 11), lu par l'affichage du feedback pendant WeekSimulated.
+        /// Null avant la première semaine. Les euros comptent les actions et les frais, pas la subvention
+        /// de trimestre (versée juste après, au changement de trimestre).
+        /// </summary>
+        public WeekSummary LastSummary { get; private set; }
+
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
         public event Action<IReadOnlyList<StudentWeekReport>> WeekSimulated;
 
@@ -176,7 +183,8 @@ namespace AbibacGame.Core
                 return;
             }
 
-            LastReports = CreateSimulator().SimulateWeek(_studentStates, PlayTimetable());
+            int eurosBefore = Budget.Euros;
+            LastReports = CreateSimulator().SimulateWeek(_studentStates, PlayTimetable(out int lessonsPlayed, out int lessonsSkipped));
             for (int i = 0; i < _studentStates.Count; i++)
             {
                 _histories[i].Record(_studentStates[i]);
@@ -184,6 +192,7 @@ namespace AbibacGame.Core
 
             PayRunningCosts();
             CheckDropouts();
+            LastSummary = new WeekSummary(ReportsOfRemainingStudents(), eurosBefore, Budget.Euros, lessonsPlayed, lessonsSkipped);
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek(); // peut déclencher TermEnded / CycleEnded, donc l'évaluation de fin
         }
@@ -284,9 +293,12 @@ namespace AbibacGame.Core
         // Joue les créneaux de la semaine dans l'ordre : ceux qui passent (énergie, budget) sont payés, et leur
         // effet s'applique à chaque élève présent (classe entière, efficacité 1 pour l'instant : le mini-exercice
         // d'allemand et la relation prof-élève la feront varier). Les besoins changent AVANT la simulation, donc
-        // la motivation réagit dès cette semaine. Renvoie les plans de travail de la semaine.
-        private List<StudyPlan> PlayTimetable()
+        // la motivation réagit dès cette semaine. Renvoie les plans de travail de la semaine, et compte les cours
+        // joués et sautés (faute d'énergie ou d'argent) pour le bilan.
+        private List<StudyPlan> PlayTimetable(out int lessonsPlayed, out int lessonsSkipped)
         {
+            lessonsPlayed = 0;
+            lessonsSkipped = 0;
             const float efficiency = 1f;
             bool[] affordable = PreviewAffordability();
             var weekPlans = new List<StudyPlan>(_plans);
@@ -294,11 +306,18 @@ namespace AbibacGame.Core
             for (int slot = 0; slot < Timetable.SlotCount; slot++)
             {
                 TeacherActionDefinition action = Timetable.ActionAt(slot);
-                if (action == null || !affordable[slot])
+                if (action == null)
                 {
                     continue;
                 }
 
+                if (!affordable[slot])
+                {
+                    lessonsSkipped++;
+                    continue;
+                }
+
+                lessonsPlayed++;
                 Budget.TrySpend(action.EuroCost); // passe forcément : l'aperçu l'a vérifié dans le même ordre
                 TeacherActionEffect effect = action.CreateEffect();
                 for (int i = 0; i < _studentStates.Count; i++)
@@ -391,6 +410,21 @@ namespace AbibacGame.Core
             {
                 Budget.TrySpend(Budget.Euros);
             }
+        }
+
+        // Le bilan ne parle que des élèves encore dans la section (les partis sont simulés, mais hors jeu).
+        private List<StudentWeekReport> ReportsOfRemainingStudents()
+        {
+            var reports = new List<StudentWeekReport>();
+            for (int i = 0; i < LastReports.Count; i++)
+            {
+                if (!_hasLeft[i])
+                {
+                    reports.Add(LastReports[i]);
+                }
+            }
+
+            return reports;
         }
 
         // Simplification du proto : un élève parti continue d'être simulé (les index restent stables pour

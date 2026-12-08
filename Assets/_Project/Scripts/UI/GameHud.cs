@@ -21,6 +21,9 @@ namespace AbibacGame.UI
     /// Le HUD publie aussi la zone d'écran laissée libre pour la salle (<see cref="RoomViewport"/>), que
     /// ClassroomView utilise pour cadrer la caméra, et un calque (<see cref="WorldLayer"/>) où BarkDirector
     /// pose les bulles de dialogue.
+    ///
+    /// Feedback : le budget défile vers sa nouvelle valeur (vert s'il monte, rouge s'il baisse), un « -120 € »
+    /// s'en échappe, et un bandeau résume la semaine (WeekSummary, exercice 11).
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
     public sealed class GameHud : MonoBehaviour
@@ -45,6 +48,19 @@ namespace AbibacGame.UI
         private int _highlightedSlot = -1;
         private VisualElement _root;
         private VisualElement _roomArea;
+        private Label _banner;
+        private float _bannerTimeLeft;
+        private float _shownEuros;
+        private int _lastEuros;
+        private readonly List<(Label Label, float Age, float StartY)> _budgetFloats = new List<(Label, float, float)>();
+
+        [Header("Feedback")]
+        [Tooltip("Durée d'affichage du bandeau de bilan de semaine (secondes).")]
+        [Min(0.5f)] [SerializeField] private float _bannerDuration = 4f;
+        [Tooltip("Durée de vie du « -120 € » qui s'échappe du budget (secondes).")]
+        [Min(0.2f)] [SerializeField] private float _budgetFloatDuration = 1.4f;
+        [Tooltip("Vitesse minimale du compteur de budget (euros par seconde).")]
+        [Min(1f)] [SerializeField] private float _minCountSpeed = 60f;
 
         /// <summary>
         /// Zone libre pour la salle, en coordonnées de viewport (0 à 1, origine en BAS à gauche comme Camera.rect).
@@ -92,6 +108,7 @@ namespace AbibacGame.UI
             _roomArea = root.Q<VisualElement>("room-area");
             _roomArea.RegisterCallback<GeometryChangedEvent>(_ => UpdateRoomViewport());
 
+            _banner = root.Q<Label>("week-banner");
             _date = root.Q<Label>("date");
             _budget = root.Q<Label>("budget");
             _weekCost = root.Q<Label>("week-cost");
@@ -100,6 +117,7 @@ namespace AbibacGame.UI
             _nextWeek.clicked += _gameLoop.NextWeek;
             _nextTerm.clicked += () => _gameLoop.NextWeeks(_gameLoop.WeeksPerTerm);
 
+            _shownEuros = _lastEuros = _gameLoop.Budget.Euros;
             BuildSlots(root.Q<VisualElement>("slots"));
             BuildTeachers(root.Q<VisualElement>("teacher-list"));
 
@@ -123,6 +141,13 @@ namespace AbibacGame.UI
 
         // Le créneau joué à l'écran change en continu : on le suit chaque frame (simple changement de classe USS).
         private void Update()
+        {
+            UpdateHighlightedSlot();
+            UpdateBudget();
+            UpdateBanner();
+        }
+
+        private void UpdateHighlightedSlot()
         {
             int playing = _lessons != null ? _lessons.CurrentSlot : -1;
             if (playing == _highlightedSlot)
@@ -162,7 +187,126 @@ namespace AbibacGame.UI
             RoomViewportChanged?.Invoke(RoomViewport);
         }
 
-        private void HandleWeekSimulated(IReadOnlyList<StudentWeekReport> reports) => Refresh();
+        private void HandleWeekSimulated(IReadOnlyList<StudentWeekReport> reports)
+        {
+            Refresh();
+            ShowBanner(_gameLoop.LastSummary);
+        }
+
+        // Le budget affiché rattrape le vrai budget petit à petit (plus vite si l'écart est grand).
+        // Chaque changement du vrai budget fait aussi s'échapper un « +600 € » / « -120 € ».
+        private void UpdateBudget()
+        {
+            int euros = _gameLoop.Budget.Euros;
+            if (euros != _lastEuros)
+            {
+                SpawnBudgetFloat(euros - _lastEuros);
+                _budget.EnableInClassList("budget-up", euros > _lastEuros);
+                _budget.EnableInClassList("budget-down", euros < _lastEuros);
+                _lastEuros = euros;
+            }
+
+            if (!Mathf.Approximately(_shownEuros, euros))
+            {
+                float speed = Mathf.Max(Mathf.Abs(euros - _shownEuros) * 3f, _minCountSpeed);
+                _shownEuros = Mathf.MoveTowards(_shownEuros, euros, speed * Time.deltaTime);
+                if (Mathf.Approximately(_shownEuros, euros))
+                {
+                    _budget.RemoveFromClassList("budget-up");
+                    _budget.RemoveFromClassList("budget-down");
+                }
+            }
+
+            _budget.text = $"Budget : {Mathf.RoundToInt(_shownEuros)} €";
+
+            // Les « -120 € » descendent doucement sous le budget en s'effaçant.
+            for (int i = _budgetFloats.Count - 1; i >= 0; i--)
+            {
+                (Label label, float age, float startY) = _budgetFloats[i];
+                age += Time.deltaTime;
+                if (age >= _budgetFloatDuration)
+                {
+                    label.RemoveFromHierarchy();
+                    _budgetFloats.RemoveAt(i);
+                    continue;
+                }
+
+                label.style.top = startY + age * 30f;
+                label.style.opacity = 1f - age / _budgetFloatDuration;
+                _budgetFloats[i] = (label, age, startY);
+            }
+        }
+
+        private void SpawnBudgetFloat(int difference)
+        {
+            if (WorldLayer == null)
+            {
+                return;
+            }
+
+            var label = new Label($"{WeekSummary.FormatSigned(difference)} €");
+            label.AddToClassList("float-text");
+            label.AddToClassList(difference > 0 ? "positive" : "negative");
+            label.pickingMode = PickingMode.Ignore;
+
+            // Le calque « world » couvre tout le panneau depuis (0, 0) : les coordonnées du panneau s'y appliquent.
+            Rect anchor = _budget.worldBound;
+            float startY = anchor.yMax + 30f; // translate -100% : le bas du texte est 30 px sous le budget
+            label.style.left = anchor.center.x;
+            label.style.top = startY;
+            WorldLayer.Add(label);
+            _budgetFloats.Add((label, 0f, startY));
+        }
+
+        // « Semaine 3 · 2 cours joués, 1 sauté · motivation moyenne +3 · bravo Malik ! »
+        private void ShowBanner(WeekSummary summary)
+        {
+            if (summary == null || _banner == null)
+            {
+                return;
+            }
+
+            var parts = new List<string> { $"Semaine {_gameLoop.Clock.Week}" };
+
+            string lessons = summary.LessonsPlayed <= 1 ? $"{summary.LessonsPlayed} cours joué" : $"{summary.LessonsPlayed} cours joués";
+            if (summary.LessonsSkipped > 0)
+            {
+                lessons += summary.LessonsSkipped == 1 ? ", 1 sauté" : $", {summary.LessonsSkipped} sautés";
+            }
+
+            parts.Add(lessons);
+            parts.Add($"motivation moyenne {WeekSummary.FormatSigned(summary.AverageMotivationDelta)}");
+            if (summary.DeclinedCount > 0)
+            {
+                parts.Add(summary.DeclinedCount == 1 ? "1 élève en baisse" : $"{summary.DeclinedCount} élèves en baisse");
+            }
+
+            if (summary.MostImprovedStudent != null)
+            {
+                parts.Add($"bravo {summary.MostImprovedStudent} !");
+            }
+
+            _banner.text = string.Join(" · ", parts);
+            _banner.style.display = DisplayStyle.Flex;
+            _banner.style.opacity = 1f;
+            _bannerTimeLeft = _bannerDuration;
+        }
+
+        // Le bandeau reste affiché, puis s'efface pendant sa dernière demi-seconde.
+        private void UpdateBanner()
+        {
+            if (_bannerTimeLeft <= 0f)
+            {
+                return;
+            }
+
+            _bannerTimeLeft -= Time.deltaTime;
+            _banner.style.opacity = Mathf.Clamp01(_bannerTimeLeft / 0.5f);
+            if (_bannerTimeLeft <= 0f)
+            {
+                _banner.style.display = DisplayStyle.None;
+            }
+        }
 
         private void HandleGameEnded(GameOutcome outcome) => Refresh();
 
@@ -241,7 +385,6 @@ namespace AbibacGame.UI
         {
             GameClock clock = _gameLoop.Clock;
             _date.text = clock.IsCycleOver ? "Cycle terminé" : $"{clock.Year} · trimestre {clock.Term} · semaine {clock.Week}";
-            _budget.text = $"Budget : {_gameLoop.Budget.Euros} €";
 
             bool canPlay = !_gameLoop.IsGameOver && !clock.IsCycleOver;
             _nextWeek.SetEnabled(canPlay);

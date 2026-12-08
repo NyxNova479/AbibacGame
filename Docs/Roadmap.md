@@ -61,7 +61,7 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
 3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel` (caché par défaut, touche F1 en jeu).
 4. Ajoute d'abord les composants de l'étape 5, puis, objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`), les 3 profs (`Data/Teachers`) et l'emploi du temps (`Data/Timetables`) sont branchés sur le `GameLoop`, l'UXML/USS sur le `GameHud`, et les sprites d'`Art/Sprites` sur la `ClassroomView` et les profs. Les sprites provisoires se créent avec le menu *Abibac > Générer les sprites provisoires*, à lancer avant.
-5. *Add Component* : `ClassroomView` (vue top-down de la salle), `GameHud` (interface UI Toolkit : barre du haut, emploi du temps, profs), `GameOverPanel` (écran de fin), `LessonDirector` (cours animés) et `BarkDirector` (bulles).
+5. *Add Component* : `ClassroomView` (vue top-down de la salle), `GameHud` (interface UI Toolkit : barre du haut, emploi du temps, profs), `GameOverPanel` (écran de fin), `LessonDirector` (cours animés), `BarkDirector` (bulles) et `FeedbackDirector` (nombres flottants, après l'exercice 11).
 6. Play. Dans l'emploi du temps à droite, choisis une action pour chaque créneau (re-clic pour l'enlever), puis « Semaine suivante » (ou « Trimestre »). Un créneau qu'on ne peut pas payer est signalé en orange et sera sauté.
 7. La partie se termine par une défaite (budget à 0 ou plus d'un tiers de décrochés, jugés en fin de trimestre) ou, après la Terminale, par l'Abitur. Un élève sous le seuil de motivation 3 semaines déclenche l'alerte, 6 semaines et il quitte la section.
 8. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
@@ -139,7 +139,7 @@ Filtre le Test Runner sur la catégorie `Exercice10`. Branche `exercice-10`, pui
 Retour de Mathis : le jeu manque de feedback (argent dépensé, élèves qui gagnent en motivation…). Le joueur doit **voir** que ses choix agissent.
 
 - **11, `WeekSummary`** (`Simulation/`) : à partir des `StudentWeekReport` de la semaine, du budget avant / après et des cours joués / sautés, calculer les moyennes, compter les élèves qui progressent ou baissent, trouver celui qui a le plus progressé, et formater un écart (« +3 », « -2 »). Tests `WeekSummaryTests`.
-- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 11) : nombres flottants au-dessus des élèves, « −120 € » qui s'envole du budget, compteur qui défile, bandeau de fin de semaine.
+- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 11) : `GameLoop.LastSummary`, nombres flottants au-dessus des élèves (`FeedbackDirector`, à ajouter sur l'objet GameLoop), « -120 € » qui s'échappe du budget, compteur qui défile, bandeau de fin de semaine (`GameHud`).
 
 Rappel : un test rouge, on corrige le **code**, jamais le test. Si un test te semble faux, dis-le-moi plutôt.
 
