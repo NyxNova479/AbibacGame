@@ -38,22 +38,73 @@ namespace AbibacGame.UI
 
         public event Action<TeacherActivity> ActivityChanged;
 
+        private void ChangeActivity(TeacherActivity next)
+        {
+            Activity = next;
+            TimeInActivity = 0f;
+            ActivityChanged?.Invoke(next);
+        }
+
         public void StartLesson()
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 8b : StartLesson");
+            if (Activity == TeacherActivity.Outside)
+            {
+                ChangeActivity(TeacherActivity.Entering);
+            }
         }
+
 
         public void EndLesson()
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 8b : EndLesson");
+            
+            if(Activity == TeacherActivity.Entering || Activity == TeacherActivity.AtBoard || Activity == TeacherActivity.Patrolling)
+            {
+                ChangeActivity(TeacherActivity.Leaving);
+            }
+
         }
 
         public void Tick(float deltaTime)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 8b : Tick");
+            if (deltaTime < 0f) throw new ArgumentOutOfRangeException(nameof(deltaTime));
+
+            TimeInActivity += deltaTime;            // 1. le temps avance
+
+            switch (Activity)                       // 2. selon l'activité, la durée est-elle écoulée ?
+            {
+                case TeacherActivity.Entering:
+                    if (TimeInActivity >= _settings.EnterDuration)
+                    {
+                        ChangeActivity(TeacherActivity.AtBoard);
+                    }
+                    break;
+
+                    // TODO : AtBoard, Patrolling, Leaving, sur le même modèle (regarde la dernière colonne du tableau).
+                case TeacherActivity.AtBoard:
+                    if (TimeInActivity >= _settings.BoardDuration)
+                    {
+                        ChangeActivity(TeacherActivity.Patrolling);
+                    }
+                    break;
+
+
+                case TeacherActivity.Patrolling:
+                    if(TimeInActivity >= _settings.PatrolDuration)
+                    {
+                        ChangeActivity(TeacherActivity.AtBoard);
+                    }
+                    break;
+
+                case TeacherActivity.Leaving:
+                    if (TimeInActivity >= _settings.LeaveDuration)
+                    {
+                        ChangeActivity(TeacherActivity.Outside);
+                    }
+                    break;
+
+                    // Outside : rien à faire, il n'a pas de durée. Pas besoin de case.
+            }
         }
     }
 }
