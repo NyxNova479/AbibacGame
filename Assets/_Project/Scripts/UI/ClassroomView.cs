@@ -17,11 +17,15 @@ namespace AbibacGame.UI
     /// Sprites : ceux d'Art/Sprites (le menu Abibac > Créer la classe d'exemple les branche). Sans sprite,
     /// un carré de couleur généré par code le remplace, donc la vue marche toujours.
     /// Toutes les positions sont LOCALES à <see cref="Root"/>.
+    ///
+    /// Cadrage : la caméra place la salle dans la zone d'écran laissée libre par le GameHud (s'il est là),
+    /// le plus grand possible. Autour, des murs puis le couloir (couleur de fond de la caméra).
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
     public sealed class ClassroomView : MonoBehaviour
     {
         // Ordre d'affichage : le sol tout au fond, les personnes et marqueurs devant.
+        public const int WallOrder = -1;
         public const int FloorOrder = 0;
         public const int FurnitureOrder = 1;
         public const int PersonOrder = 2;
@@ -41,6 +45,8 @@ namespace AbibacGame.UI
         [SerializeField] private Vector2 _personSize = new Vector2(0.9f, 0.9f);
         [Tooltip("Marge autour de la salle quand la caméra la cadre.")]
         [Min(0f)] [SerializeField] private float _cameraMargin = 0.4f;
+        [Tooltip("Épaisseur des murs autour de la salle.")]
+        [Min(0f)] [SerializeField] private float _wallThickness = 0.3f;
         [Tooltip("Caméra à cadrer. Vide : Camera.main.")]
         [SerializeField] private Camera _camera;
 
@@ -54,6 +60,9 @@ namespace AbibacGame.UI
         [SerializeField] private RoomTheme _literatureRoom = new RoomTheme(new Color(0.77f, 0.82f, 0.87f));
 
         [Header("Couleurs")]
+        [Tooltip("Fond de la caméra : le couloir autour de la salle (remplace le bleu par défaut d'Unity).")]
+        [SerializeField] private Color _corridorColor = new Color(0.36f, 0.33f, 0.42f);
+        [SerializeField] private Color _wallColor = new Color(0.13f, 0.13f, 0.20f);
         [SerializeField] private Color _deskColor = new Color(0.55f, 0.38f, 0.24f);
         [SerializeField] private Color _boardColor = new Color(0.18f, 0.32f, 0.24f);
         [SerializeField] private Color _teacherDeskColor = new Color(0.42f, 0.27f, 0.16f);
@@ -69,6 +78,8 @@ namespace AbibacGame.UI
         private readonly List<Vector2> _patrolWaypoints = new List<Vector2>();
 
         private GameLoop _gameLoop;
+        private GameHud _hud;
+        private Rect _viewport = new Rect(0f, 0f, 1f, 1f);
         private Texture2D _pixelTexture;
         private Sprite _pixelSprite;
         private SpriteRenderer _floor;
@@ -102,6 +113,13 @@ namespace AbibacGame.UI
         {
             ShowRoom(ClassroomKind.History);
             Refresh();
+            _hud = GetComponent<GameHud>();
+            if (_hud != null)
+            {
+                _viewport = _hud.RoomViewport;
+                _hud.RoomViewportChanged += HandleRoomViewportChanged;
+            }
+
             FrameCamera();
             _gameLoop.WeekSimulated += HandleWeekSimulated;
         }
@@ -111,6 +129,11 @@ namespace AbibacGame.UI
             if (_gameLoop != null)
             {
                 _gameLoop.WeekSimulated -= HandleWeekSimulated;
+            }
+
+            if (_hud != null)
+            {
+                _hud.RoomViewportChanged -= HandleRoomViewportChanged;
             }
 
             // Créés par code, donc pas détruits automatiquement avec la scène.
@@ -184,6 +207,12 @@ namespace AbibacGame.UI
 
         private void HandleWeekSimulated(IReadOnlyList<StudentWeekReport> reports) => Refresh();
 
+        private void HandleRoomViewportChanged(Rect viewport)
+        {
+            _viewport = viewport;
+            FrameCamera();
+        }
+
         /// <summary>Recolore chaque élève et affiche/masque les marqueurs de décrochage.</summary>
         private void Refresh()
         {
@@ -221,6 +250,9 @@ namespace AbibacGame.UI
             float left = roomCenter.x - roomSize.x / 2f;
             float right = roomCenter.x + roomSize.x / 2f;
             float frontY = DeskPosition(new Seat(0, 0)).y + _seatSpacing; // ligne du bureau du prof
+
+            // Murs : un rectangle sombre un peu plus grand que la salle, derrière le sol.
+            CreateSprite("Walls", roomCenter, roomSize + Vector2.one * (2f * _wallThickness), null, _wallColor, WallOrder);
 
             // Sol en mode Tiled : la tuile 16 px se répète sur toute la salle (sprite importé en FullRect).
             _floor = CreateSprite("Floor", roomCenter, Vector2.one, null, Color.white, FloorOrder);
@@ -328,14 +360,29 @@ namespace AbibacGame.UI
                 return;
             }
 
+            target.clearFlags = CameraClearFlags.SolidColor;
+            target.backgroundColor = _corridorColor;
+
             SeatingPlan seating = _gameLoop.Seating;
-            Vector2 size = RoomSize(seating) + Vector2.one * (2f * _cameraMargin);
+            Vector2 size = RoomSize(seating) + Vector2.one * (2f * (_cameraMargin + _wallThickness));
             Vector2 center = RoomCenter(seating);
 
+            // La salle doit tenir dans la zone libre, qui ne fait qu'une fraction (_viewport.width × height)
+            // de l'écran. orthographicSize = demi-hauteur de TOUT l'écran visible, en unités monde :
+            //   hauteur : size.y ≤ 2·ortho·viewport.height
+            //   largeur : size.x ≤ 2·ortho·aspect·viewport.width
+            // On prend la plus contraignante des deux.
+            float viewportWidth = Mathf.Max(_viewport.width, 0.05f);
+            float viewportHeight = Mathf.Max(_viewport.height, 0.05f);
             target.orthographic = true;
-            target.transform.position = new Vector3(center.x, center.y, target.transform.position.z);
-            // orthographicSize = demi-hauteur visible. On prend la plus contraignante des deux dimensions.
-            target.orthographicSize = Mathf.Max(size.y / 2f, size.x / 2f / target.aspect);
+            target.orthographicSize = Mathf.Max(size.y / (2f * viewportHeight), size.x / (2f * target.aspect * viewportWidth));
+
+            // Puis on décale la caméra pour que le centre de la salle tombe au centre de la zone libre
+            // (et non au centre de l'écran) : écart entre les deux centres, converti en unités monde.
+            float screenHeight = 2f * target.orthographicSize;
+            float screenWidth = screenHeight * target.aspect;
+            Vector2 offset = new Vector2((_viewport.center.x - 0.5f) * screenWidth, (_viewport.center.y - 0.5f) * screenHeight);
+            target.transform.position = new Vector3(center.x - offset.x, center.y - offset.y, target.transform.position.z);
         }
 
         /// <summary>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AbibacGame.Core;
 using AbibacGame.Simulation;
@@ -16,6 +17,10 @@ namespace AbibacGame.UI
     /// c'est pour ça que le USS stylise lui-même les boutons et qu'on donne une police au panneau.
     /// À placer sur le même GameObject que le GameLoop (le menu Abibac > Créer la classe d'exemple branche
     /// la mise en page et le style).
+    ///
+    /// Le HUD publie aussi la zone d'écran laissée libre pour la salle (<see cref="RoomViewport"/>), que
+    /// ClassroomView utilise pour cadrer la caméra, et un calque (<see cref="WorldLayer"/>) où BarkDirector
+    /// pose les bulles de dialogue.
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
     public sealed class GameHud : MonoBehaviour
@@ -38,6 +43,20 @@ namespace AbibacGame.UI
         private Button _nextWeek;
         private Button _nextTerm;
         private int _highlightedSlot = -1;
+        private VisualElement _root;
+        private VisualElement _roomArea;
+
+        /// <summary>
+        /// Zone libre pour la salle, en coordonnées de viewport (0 à 1, origine en BAS à gauche comme Camera.rect).
+        /// Tout l'écran tant que la mise en page n'est pas calculée.
+        /// </summary>
+        public Rect RoomViewport { get; private set; } = new Rect(0f, 0f, 1f, 1f);
+
+        /// <summary>Levé quand la zone libre change (premier calcul de la mise en page, redimensionnement).</summary>
+        public event Action<Rect> RoomViewportChanged;
+
+        /// <summary>Calque plein écran sous les cartes, pour les éléments posés sur la salle (bulles). Null avant Start.</summary>
+        public VisualElement WorldLayer { get; private set; }
 
         private void Awake()
         {
@@ -67,6 +86,11 @@ namespace AbibacGame.UI
             // Police explicite : sans thème, le panneau n'en a pas.
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             root.pickingMode = PickingMode.Ignore; // les clics hors des cartes passent à la scène
+
+            _root = root;
+            WorldLayer = root.Q<VisualElement>("world");
+            _roomArea = root.Q<VisualElement>("room-area");
+            _roomArea.RegisterCallback<GeometryChangedEvent>(_ => UpdateRoomViewport());
 
             _date = root.Q<Label>("date");
             _budget = root.Q<Label>("budget");
@@ -117,6 +141,25 @@ namespace AbibacGame.UI
             }
 
             _highlightedSlot = playing;
+        }
+
+        // Rectangle de la zone libre (coordonnées du panneau, origine en HAUT à gauche) → viewport caméra
+        // (fractions de l'écran, origine en BAS à gauche) : on divise par la taille du panneau et on retourne y.
+        private void UpdateRoomViewport()
+        {
+            Rect area = _roomArea.worldBound;
+            Rect panel = _root.worldBound;
+            if (panel.width <= 0f || panel.height <= 0f || area.width <= 0f || area.height <= 0f)
+            {
+                return;
+            }
+
+            float width = area.width / panel.width;
+            float height = area.height / panel.height;
+            float x = (area.xMin - panel.xMin) / panel.width;
+            float yFromTop = (area.yMin - panel.yMin) / panel.height;
+            RoomViewport = new Rect(x, 1f - yFromTop - height, width, height);
+            RoomViewportChanged?.Invoke(RoomViewport);
         }
 
         private void HandleWeekSimulated(IReadOnlyList<StudentWeekReport> reports) => Refresh();

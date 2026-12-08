@@ -34,7 +34,8 @@ Règles :
 | 5 | Vue de classe top-down en pixel art basique (Tilemap, élèves placeholders) | Tilemap 2D, Pixel Perfect Camera, séparation vue / simulation | Squelette + plomberie | Fait |
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | Fait |
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | Fait : **proto jouable** |
-| 6c | Vie de classe : sprites provisoires, profs affichés qui font cours et circulent, élèves qui entrent, changement de salle histoire ↔ littérature | Machine à états, interpolation le long d'un trajet, séparation logique / affichage | Squelette + plomberie | En cours (exercice 8) |
+| 6c | Vie de classe : sprites provisoires, profs affichés qui font cours et circulent, élèves qui entrent, changement de salle histoire ↔ littérature | Machine à états, interpolation le long d'un trajet, séparation logique / affichage | Squelette + plomberie | Fait (exercices 8, 9, 10) |
+| 6d | Lisibilité et feedback : salle cadrée dans l'écran, bulles en UI Toolkit, bilan de semaine, nombres flottants, budget animé | Agréger des données, formater pour le joueur, « game feel » | Squelette + plomberie | En cours (exercice 11) |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -132,3 +133,14 @@ Décidé par Mathis : la semaine devient une suite de **créneaux de cours**. Da
 - Ensuite (plomberie, Claude, PR à fusionner après ton exercice 10) : l'emploi du temps dans le `GameLoop` et dans les données (`TimetableDefinition`, `Data/Timetables/EmploiDuTemps.asset`), le `LessonDirector` qui joue les créneaux dans l'ordre, et la nouvelle UI en UI Toolkit (`GameHud`, `UI/GameHud.uxml` et `.uss`). `TeacherPlanningPanel` disparaît : retire son composant de l'objet GameLoop (il apparaîtra en « Missing Script »).
 
 Filtre le Test Runner sur la catégorie `Exercice10`. Branche `exercice-10`, puis PR.
+
+## Exercice 11 : le bilan de la semaine
+
+Retour de Mathis : le jeu manque de feedback (argent dépensé, élèves qui gagnent en motivation…). Le joueur doit **voir** que ses choix agissent.
+
+- **11, `WeekSummary`** (`Simulation/`) : à partir des `StudentWeekReport` de la semaine, du budget avant / après et des cours joués / sautés, calculer les moyennes, compter les élèves qui progressent ou baissent, trouver celui qui a le plus progressé, et formater un écart (« +3 », « -2 »). Tests `WeekSummaryTests`.
+- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 11) : nombres flottants au-dessus des élèves, « −120 € » qui s'envole du budget, compteur qui défile, bandeau de fin de semaine.
+
+Rappel : un test rouge, on corrige le **code**, jamais le test. Si un test te semble faux, dis-le-moi plutôt.
+
+Filtre le Test Runner sur la catégorie `Exercice11`. Branche `exercice-11`, puis PR.
