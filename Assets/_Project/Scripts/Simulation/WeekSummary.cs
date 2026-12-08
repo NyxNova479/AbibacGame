@@ -30,46 +30,52 @@ namespace AbibacGame.Simulation
         public WeekSummary(IReadOnlyList<StudentWeekReport> reports, int eurosBefore, int eurosAfter,
             int lessonsPlayed, int lessonsSkipped, float changeThreshold = 0.5f)
         {
-            // TODO (Mathis) : valider, puis remplir toutes les propriétés ci-dessous.
             if (reports == null) throw new ArgumentNullException(nameof(reports));
-            if (eurosBefore < 0 || eurosAfter < 0 || lessonsPlayed < 0 || lessonsSkipped < 0 || changeThreshold < 0)
-                throw new ArgumentOutOfRangeException();
-
-
-
-            if (reports.Count == 0)
-            {
-                AverageMotivationDelta = 0;
-                AverageLevelGain = 0;
-            }
-
+            if (eurosBefore < 0) throw new ArgumentOutOfRangeException(nameof(eurosBefore));
+            if (eurosAfter < 0) throw new ArgumentOutOfRangeException(nameof(eurosAfter));
+            if (lessonsPlayed < 0) throw new ArgumentOutOfRangeException(nameof(lessonsPlayed));
+            if (lessonsSkipped < 0) throw new ArgumentOutOfRangeException(nameof(lessonsSkipped));
+            if (changeThreshold < 0f) throw new ArgumentOutOfRangeException(nameof(changeThreshold));
 
             LessonsPlayed = lessonsPlayed;
             LessonsSkipped = lessonsSkipped;
-
             EurosSpent = eurosBefore - eurosAfter;
-            foreach (var report in reports)
+
+            // Une seule boucle, avec des variables locales ; les propriétés ne sont remplies qu'à la fin.
+            float motivationSum = 0f;
+            float levelSum = 0f;
+            int improved = 0;
+            int declined = 0;
+            float bestDelta = 0f;     // meilleur delta vu PARMI LES ÉLÈVES QUI ONT PROGRESSÉ
+            string bestStudent = null;
+            foreach (StudentWeekReport report in reports)
             {
-                AverageMotivationDelta += report.MotivationDelta;
-                AverageLevelGain += report.LevelGain;
-                if (report.MotivationDelta >= changeThreshold)
+                float delta = report.MotivationDelta;
+                motivationSum += delta;
+                levelSum += report.LevelGain;
+
+                if (delta >= changeThreshold)
                 {
-                    ImprovedCount++;
-                    if (MostImprovedStudent == null || report.MotivationDelta > reports[0].MotivationDelta)
+                    improved++;
+                    // « > » strict : en cas d'égalité, le premier trouvé reste.
+                    if (bestStudent == null || delta > bestDelta)
                     {
-                        MostImprovedStudent = report.StudentName;
+                        bestDelta = delta;
+                        bestStudent = report.StudentName;
                     }
                 }
-                else if (report.MotivationDelta <= -changeThreshold)
+                else if (delta <= -changeThreshold)
                 {
-                    DeclinedCount++;
+                    declined++;
                 }
             }
 
-            AverageMotivationDelta /= reports.Count;
-            AverageLevelGain /= reports.Count;
-
-
+            // Pas de rapport : on évite 0 / 0 (qui donnerait NaN, « pas un nombre »).
+            AverageMotivationDelta = reports.Count > 0 ? motivationSum / reports.Count : 0f;
+            AverageLevelGain = reports.Count > 0 ? levelSum / reports.Count : 0f;
+            ImprovedCount = improved;
+            DeclinedCount = declined;
+            MostImprovedStudent = bestStudent;
         }
 
         public int LessonsPlayed { get; }
@@ -91,17 +97,10 @@ namespace AbibacGame.Simulation
         /// </summary>
         public static string FormatSigned(float value)
         {
-            // TODO (Mathis)
             int rounded = (int)Math.Round(value, MidpointRounding.AwayFromZero);
-            if (rounded > 0)
-            {
-                return "+" + rounded;
-            }
-            else
-            {
-                return rounded.ToString();
-            }
-
+            // Culture invariante : certaines langues écrivent le moins avec un autre caractère que « - ».
+            string text = rounded.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return rounded > 0 ? "+" + text : text; // 0 → "0", négatif → "-2"
         }
     }
 }
