@@ -29,17 +29,59 @@ namespace AbibacGame.UI
     {
         private readonly Random _random;
 
+        private readonly int _lineCount;
+        private readonly int _noRepeatWindow;
+        private readonly Queue<int> _recentlyPicked;
+
         public BarkPicker(int lineCount, int noRepeatWindow, Random random)
         {
             // TODO (Mathis) : valider, ranger les paramètres, réduire la fenêtre si besoin, créer la file.
             _random = random;
-            throw new NotImplementedException("Exercice 9 : constructeur");
+
+            if(lineCount <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(lineCount), "lineCount must be greater than 0.");
+            }
+
+            if (noRepeatWindow < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(noRepeatWindow), "noRepeatWindow must be non-negative.");
+            }
+
+            if (random == null)
+            {
+                throw new ArgumentNullException(nameof(random), "random must not be null.");
+            }
+
+
+
+
+
+            _noRepeatWindow = Math.Min(noRepeatWindow, lineCount - 1);
+            _lineCount = lineCount;
+            _recentlyPicked = new Queue<int>();
         }
 
         public int PickIndex()
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 9 : PickIndex");
+
+            // Create a list of candidates that are not in the recently picked queue
+            List<int> candidates = new List<int>();
+            for (int i = 0; i < _lineCount; i++)
+            {
+                if (!_recentlyPicked.Contains(i))
+                {
+                    candidates.Add(i);
+                }
+            }
+            int index = _random.Next(candidates.Count);
+            _recentlyPicked.Enqueue(candidates[index]);
+            if (_recentlyPicked.Count > _noRepeatWindow)
+            {
+                _recentlyPicked.Dequeue();
+            }
+            return candidates[index];
         }
     }
 }
