@@ -41,6 +41,8 @@ namespace AbibacGame.UI
 
             // TODO (Mathis) : précalculer les longueurs des segments et la longueur totale.
 
+            _segmentLengths = new float[_waypoints.Length];
+
             for (int i = 0; i < _waypoints.Length; i++)
             {
                 int nextIndex = (i + 1) % _waypoints.Length;
@@ -86,7 +88,6 @@ namespace AbibacGame.UI
                     // Réduire la distance restante pour le prochain segment
                     wrappedDistance -= _segmentLengths[i];
                 }
-                return Vector2.zero; // Valeur par défaut, ne devrait jamais être atteinte si tout est correct
             }
 
             // On ne devrait jamais arriver ici si tout est correct.
