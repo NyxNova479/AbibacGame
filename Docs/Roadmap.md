@@ -58,10 +58,10 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 
 1. Ouvre `Assets/Scenes/SampleScene`.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
-3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel`.
-4. Ajoute d'abord les composants de l'étape 5, puis, objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`) et les 3 profs (`Data/Teachers`) sont branchés sur le `GameLoop`, et les sprites d'`Art/Sprites` sur la `ClassroomView` et les profs. Les sprites provisoires se créent avec le menu *Abibac > Générer les sprites provisoires*, à lancer avant.
-5. *Add Component* : `ClassroomView` (vue top-down de la salle), `TeacherPlanningPanel` (planning des profs, à droite), `GameOverPanel` (écran de fin) et `LessonDirector` (cours animés, après l'exercice 8).
-6. Play. Dans le panneau de droite, clique sur des actions de profs pour la semaine, puis « Semaine suivante » (ou « +12 semaines »).
+3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel` (caché par défaut, touche F1 en jeu).
+4. Ajoute d'abord les composants de l'étape 5, puis, objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`), les 3 profs (`Data/Teachers`) et l'emploi du temps (`Data/Timetables`) sont branchés sur le `GameLoop`, l'UXML/USS sur le `GameHud`, et les sprites d'`Art/Sprites` sur la `ClassroomView` et les profs. Les sprites provisoires se créent avec le menu *Abibac > Générer les sprites provisoires*, à lancer avant.
+5. *Add Component* : `ClassroomView` (vue top-down de la salle), `GameHud` (interface UI Toolkit : barre du haut, emploi du temps, profs), `GameOverPanel` (écran de fin), `LessonDirector` (cours animés) et `BarkDirector` (bulles).
+6. Play. Dans l'emploi du temps à droite, choisis une action pour chaque créneau (re-clic pour l'enlever), puis « Semaine suivante » (ou « Trimestre »). Un créneau qu'on ne peut pas payer est signalé en orange et sera sauté.
 7. La partie se termine par une défaite (budget à 0 ou plus d'un tiers de décrochés, jugés en fin de trimestre) ou, après la Terminale, par l'Abitur. Un élève sous le seuil de motivation 3 semaines déclenche l'alerte, 6 semaines et il quitte la section.
 8. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
 
@@ -129,6 +129,6 @@ Décidé par Mathis : la semaine devient une suite de **créneaux de cours**. Da
 
 - **10a, `WeekTimetable<TAction>`** (`Simulation/`) : les créneaux, leur prof et l'action placée. Ta première classe **générique**. Tests `WeekTimetableTests`.
 - **10b, `TimetableAffordability`** (`Simulation/`) : quels créneaux on peut payer, dans l'ordre, avec l'énergie des profs et le budget partagé. Réutilise ton `TeacherWeek` et ton `SectionBudget`. Tests `TimetableAffordabilityTests`.
-- Ensuite (plomberie, Claude) : l'emploi du temps dans le `GameLoop` et dans les données, le `LessonDirector` qui joue les créneaux dans l'ordre, et la nouvelle UI en UI Toolkit.
+- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 10) : l'emploi du temps dans le `GameLoop` et dans les données (`TimetableDefinition`, `Data/Timetables/EmploiDuTemps.asset`), le `LessonDirector` qui joue les créneaux dans l'ordre, et la nouvelle UI en UI Toolkit (`GameHud`, `UI/GameHud.uxml` et `.uss`). `TeacherPlanningPanel` disparaît : retire son composant de l'objet GameLoop (il apparaîtra en « Missing Script »).
 
 Filtre le Test Runner sur la catégorie `Exercice10`. Branche `exercice-10`, puis PR.

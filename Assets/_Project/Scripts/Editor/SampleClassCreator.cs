@@ -19,6 +19,7 @@ namespace AbibacGame.Editor
         private const string StudentsFolder = DataFolder + "/Students";
         private const string TeachersFolder = DataFolder + "/Teachers";
         private const string SpritesFolder = "Assets/_Project/Art/Sprites";
+        private const string UiFolder = "Assets/_Project/UI";
 
         private static readonly Profile[] Profiles =
         {
@@ -63,6 +64,7 @@ namespace AbibacGame.Editor
                 AssignToGameLoop(gameLoop, definitions);
                 AssignClassroomSprites(gameLoop.gameObject);
                 AssignBarkLibrary(gameLoop.gameObject);
+                AssignGameHud(gameLoop.gameObject);
             }
 
             string assignMessage = gameLoop != null
@@ -94,6 +96,8 @@ namespace AbibacGame.Editor
             SetList(FindOrThrow(serialized, "_students"), definitions);
             // Les profs ne sont pas créés par ce menu (assets versionnés dans Data/Teachers) : on branche ceux qui existent.
             SetList(FindOrThrow(serialized, "_teachers"), LoadTeachers());
+            FindOrThrow(serialized, "_timetable").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<TimetableDefinition>(DataFolder + "/Timetables/EmploiDuTemps.asset");
 
             serialized.ApplyModifiedProperties(); // avec Undo : Ctrl+Z annule le branchement
         }
@@ -148,6 +152,23 @@ namespace AbibacGame.Editor
             var serialized = new SerializedObject(barks);
             FindOrThrow(serialized, "_library").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<AbibacGame.UI.BarkLibrary>(DataFolder + "/Barks/Repliques.asset");
+            serialized.ApplyModifiedProperties();
+        }
+
+        // Branche la mise en page UXML et la feuille de style USS sur le GameHud de l'objet sélectionné, s'il existe.
+        private static void AssignGameHud(GameObject target)
+        {
+            var hud = target.GetComponent<AbibacGame.UI.GameHud>();
+            if (hud == null)
+            {
+                return;
+            }
+
+            var serialized = new SerializedObject(hud);
+            FindOrThrow(serialized, "_layout").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(UiFolder + "/GameHud.uxml");
+            FindOrThrow(serialized, "_style").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.StyleSheet>(UiFolder + "/GameHud.uss");
             serialized.ApplyModifiedProperties();
         }
 

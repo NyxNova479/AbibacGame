@@ -1,0 +1,126 @@
+/* Interface de jeu : palette des sprites (contour #222034, papier #F5ECD7, bois #8B5E3C, vert #52825A). */
+
+.hud {
+    flex-grow: 1;
+    padding: 12px;
+}
+
+.top-bar {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 12px;
+    background-color: rgba(34, 32, 52, 0.92);
+    border-radius: 6px;
+}
+
+.top-text {
+    margin-right: 28px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: #F5ECD7;
+}
+
+.spacer {
+    flex-grow: 1;
+}
+
+.body {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 12px;
+}
+
+.card {
+    padding: 10px;
+    background-color: rgba(245, 236, 215, 0.95);
+    border-width: 2px;
+    border-color: #222034;
+    border-radius: 6px;
+}
+
+.timetable {
+    width: 460px;
+}
+
+.teachers {
+    width: 290px;
+}
+
+.card-title {
+    margin-bottom: 6px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: #222034;
+}
+
+.slot {
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+}
+
+.slot.playing {
+    background-color: rgba(230, 190, 90, 0.5);
+}
+
+.slot-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: #222034;
+}
+
+.slot-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.warning {
+    font-size: 12px;
+    color: #B23E3E;
+}
+
+.hint {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #55506A;
+}
+
+.teacher-line {
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #222034;
+}
+
+/* Boutons : sans thème par défaut, on dessine tout nous-mêmes. */
+.unity-button {
+    margin: 2px;
+    padding: 3px 8px;
+    font-size: 13px;
+    color: #F5ECD7;
+    background-color: #8B5E3C;
+    border-width: 2px;
+    border-color: #222034;
+    border-radius: 4px;
+}
+
+.unity-button:hover {
+    background-color: #A6744C;
+}
+
+.unity-button:active {
+    background-color: #68442A;
+}
+
+.unity-button.selected {
+    background-color: #52825A;
+}
+
+.unity-button.primary {
+    font-size: 16px;
+    background-color: #52825A;
+}
+
+.unity-button:disabled {
+    opacity: 0.5;
+}
