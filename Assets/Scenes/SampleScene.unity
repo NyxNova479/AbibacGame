@@ -354,6 +354,7 @@ GameObject:
   - component: {fileID: 1231116933}
   - component: {fileID: 1231116936}
   - component: {fileID: 1231116937}
+  - component: {fileID: 1231116938}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -404,10 +405,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _seatSpacing: 1.5
   _deskSize: {x: 1.1, y: 0.7}
-  _studentSize: {x: 0.5, y: 0.5}
+  _personSize: {x: 0.9, y: 0.9}
   _cameraMargin: 1
   _camera: {fileID: 0}
-  _floorColor: {r: 0.86, g: 0.8, b: 0.68, a: 1}
+  _studentSprite: {fileID: 21300000, guid: 3cf06f8baa3cbb64e8a168215deb035e, type: 3}
+  _deskSprite: {fileID: 21300000, guid: b7c3745b5ec517d42b06761451cbb8a6, type: 3}
+  _teacherDeskSprite: {fileID: 21300000, guid: bb7951cd1b2030a4688ba73c65f76a10, type: 3}
+  _boardSprite: {fileID: 21300000, guid: 89369da15e5033c41b3e134a54b98c86, type: 3}
+  _doorSprite: {fileID: 21300000, guid: 22b0573348f76fd4681903f67011c491, type: 3}
+  _historyRoom:
+    _floor: {fileID: 21300000, guid: e2301742e8c4596428ec64816a8a05f5, type: 3}
+    _poster: {fileID: 21300000, guid: 7da44cc002ff4f344aeea7627ece5b32, type: 3}
+    _fallbackFloorColor: {r: 0.86, g: 0.8, b: 0.68, a: 1}
+  _literatureRoom:
+    _floor: {fileID: 21300000, guid: 7d60762dbd251cf4b85c3332111ad4a6, type: 3}
+    _poster: {fileID: 21300000, guid: db68383c93eb1f44eac096c43bc47fd3, type: 3}
+    _fallbackFloorColor: {r: 0.77, g: 0.82, b: 0.87, a: 1}
   _deskColor: {r: 0.55, g: 0.38, b: 0.24, a: 1}
   _boardColor: {r: 0.18, g: 0.32, b: 0.24, a: 1}
   _teacherDeskColor: {r: 0.42, g: 0.27, b: 0.16, a: 1}
@@ -459,16 +472,16 @@ MonoBehaviour:
     _victoryMinAverageMotivation: 60
     _maxDropoutRatio: 0.33333334
   _teachers:
+  - {fileID: 11400000, guid: 40c52ff002e64687b6f4096d1c6837da, type: 2}
   - {fileID: 11400000, guid: d8d04121d8e8419280ecb97d8c1bce79, type: 2}
   - {fileID: 11400000, guid: 59eae2676ab748eeb96401cca51b3e6c, type: 2}
-  - {fileID: 11400000, guid: 40c52ff002e64687b6f4096d1c6837da, type: 2}
   _students:
-  - {fileID: 11400000, guid: 2c982cfe236a4ad08dc0260fb8e592c4, type: 2}
+  - {fileID: 11400000, guid: 9a6cc64624424e49aa07990a29653804, type: 2}
+  - {fileID: 11400000, guid: 36ac9377596a43e680a02d021f560ee8, type: 2}
   - {fileID: 11400000, guid: 5aca4c2181a14a2386d897a45ec0956f, type: 2}
   - {fileID: 11400000, guid: 26691349d5e346018c71e5a9a395cdea, type: 2}
-  - {fileID: 11400000, guid: 9a6cc64624424e49aa07990a29653804, type: 2}
+  - {fileID: 11400000, guid: 2c982cfe236a4ad08dc0260fb8e592c4, type: 2}
   - {fileID: 11400000, guid: 8128165ac5e04cc082d9e6939ad76bc0, type: 2}
-  - {fileID: 11400000, guid: 36ac9377596a43e680a02d021f560ee8, type: 2}
 --- !u!114 &1231116936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -495,6 +508,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _size: {x: 560, y: 420}
+--- !u!114 &1231116938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44779a659ac290499716b696f3e30fa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _brainSettings:
+    _enterDuration: 1.5
+    _boardDuration: 4
+    _patrolDuration: 6
+    _leaveDuration: 1.5
+  _lessonDuration: 20
+  _studentWalkDuration: 1.2
+  _studentStagger: 0.2
+  _teacherFallbackColor: {r: 0.25, g: 0.35, b: 0.65, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

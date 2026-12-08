@@ -34,7 +34,7 @@ namespace AbibacGame.Editor
             // FullRect : nécessaire pour répéter une tuile (SpriteRenderer en mode Tiled, ex. le sol).
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            settings.spriteMeshType = SpriteMeshType.FullRect;
+            settings.spriteMeshType = UnityEngine.SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
         }
     }

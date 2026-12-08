@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9becd973307a480f88f6871e53cb8617, type: 3}
   m_Name: Riehm
   m_EditorClassIdentifier: 
-  _displayName: "Mme Riehm"
-  _subject: "Littérature allemande, à dimension historique"
+  _displayName: Mme Riehm
+  _subject: "Litt\xE9rature allemande, \xE0 dimension historique"
   _energyPerWeek: 10
   _actions:
   - {fileID: 11400000, guid: 260f6612a8604d2a978e3990ae69088f, type: 2}
   - {fileID: 11400000, guid: 78ffb77406514a7ea8865cbb1b4754a3, type: 2}
   - {fileID: 11400000, guid: 77e899bc44d140abae284a5c0834bdcb, type: 2}
   _room: 1
-  _sprite: {fileID: 0}
+  _sprite: {fileID: 21300000, guid: a6ec372a58ca314499d7c1b532ab86e5, type: 3}

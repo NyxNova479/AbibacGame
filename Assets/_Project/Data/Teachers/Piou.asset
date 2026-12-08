@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9becd973307a480f88f6871e53cb8617, type: 3}
   m_Name: Piou
   m_EditorClassIdentifier: 
-  _displayName: "Mme Piou"
-  _subject: "Histoire-géographie en allemand"
+  _displayName: Mme Piou
+  _subject: "Histoire-g\xE9ographie en allemand"
   _energyPerWeek: 10
   _actions:
   - {fileID: 11400000, guid: ecd648a176c841bd8f64df2f0374178c, type: 2}
   - {fileID: 11400000, guid: 248cfea3c6304dc2b1474ae8ce2bf1f8, type: 2}
   - {fileID: 11400000, guid: daa2708ac50d4e839aedc8574caf4b7d, type: 2}
   _room: 0
-  _sprite: {fileID: 0}
+  _sprite: {fileID: 21300000, guid: 9d7dbcef716f35e4f84da63b419887c3, type: 3}
