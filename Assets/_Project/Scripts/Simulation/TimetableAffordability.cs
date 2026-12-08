@@ -23,37 +23,29 @@ namespace AbibacGame.Simulation
         /// <summary>Pour chaque créneau : vrai si son action peut être jouée (ou s'il est vide).</summary>
         public static bool[] Evaluate(IReadOnlyList<SlotCost> slots, IReadOnlyList<int> teacherEnergies, int budgetEuros)
         {
-            // TODO (Mathis)
-            ///   1. un TeacherWeek par prof (teacherEnergies[i] points), et un SectionBudget de travail
-            ///      (une COPIE : on ne fait que simuler, le vrai budget ne doit pas bouger) ;
-            ///   2. pour chaque créneau dans l'ordre : vide → true ; sinon → TryPlan du prof concerné ;
-            ///   3. renvoyer le tableau des résultats.
-
             if (slots == null) throw new ArgumentNullException(nameof(slots));
             if (teacherEnergies == null) throw new ArgumentNullException(nameof(teacherEnergies));
             if (budgetEuros < 0) throw new ArgumentOutOfRangeException(nameof(budgetEuros), "Budget cannot be negative.");
-            for(int i = 0; i < slots.Count; i++)
+
+            // 1. Un TeacherWeek par prof, créé UNE fois avant la boucle : l'énergie dépensée au lundi
+            //    doit manquer au vendredi. (TeacherWeek refuse 0 point : un prof à 0 n'a pas de semaine.)
+            var weeks = new TeacherWeek[teacherEnergies.Count];
+            for (int t = 0; t < teacherEnergies.Count; t++)
             {
-                var slot = slots[i];
-                if (!slot.IsEmpty && (slot.TeacherIndex < 0 || slot.TeacherIndex >= teacherEnergies.Count))
+                if (teacherEnergies[t] < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(slots), $"Slot at index {i} has an invalid TeacherIndex.");
+                    throw new ArgumentOutOfRangeException(nameof(teacherEnergies), $"Teacher energy at index {t} cannot be negative.");
                 }
+                weeks[t] = teacherEnergies[t] > 0 ? new TeacherWeek(teacherEnergies[t]) : null;
             }
-            for (int i = 0; i < teacherEnergies.Count; i++)
-            {
-                if (teacherEnergies[i] < 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(teacherEnergies), $"Teacher energy at index {i} cannot be negative.");
-                }
-            }
- 
-            bool[] results = new bool[slots.Count];
+
+            // Une COPIE du budget, partagée par tous les créneaux : ce qu'on paie au 1er créneau manque au suivant.
+            var budget = new SectionBudget(budgetEuros);
+
+            // 2. Les créneaux dans l'ordre : premier arrivé, premier servi.
+            var results = new bool[slots.Count];
             for (int i = 0; i < slots.Count; i++)
             {
-                TeacherWeek teacherWeek = new TeacherWeek(teacherEnergies[i]);
-                SectionBudget budget = new SectionBudget(budgetEuros);
-
                 SlotCost slot = slots[i];
                 if (slot.IsEmpty)
                 {
@@ -62,10 +54,16 @@ namespace AbibacGame.Simulation
                 }
                 if (slot.TeacherIndex < 0 || slot.TeacherIndex >= teacherEnergies.Count)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(slots), "Invalid teacher index.");
+                    throw new ArgumentOutOfRangeException(nameof(slots), $"Slot at index {i} has an invalid TeacherIndex.");
                 }
-                results[i] = teacherEnergies[slot.TeacherIndex] >= slot.EnergyCost && budget.CanAfford(slot.EuroCost);
+
+                TeacherWeek week = weeks[slot.TeacherIndex];
+                results[i] = week != null
+                    ? week.TryPlan(slot.EnergyCost, slot.EuroCost, budget) // atomique : tout ou rien
+                    : slot.EnergyCost == 0 && budget.TrySpend(slot.EuroCost);
             }
+
+            // 3.
             return results;
         }
     }

@@ -21,10 +21,8 @@ namespace AbibacGame.Simulation
     /// </summary>
     public sealed class WeekTimetable<TAction> where TAction : class
     {
-        private List<int> _slotTeachers;
-        private List<TAction> _slotActions;
-
-
+        private readonly List<int> _slotTeachers;
+        private readonly List<TAction> _slotActions;
 
         public WeekTimetable(IReadOnlyList<int> slotTeachers)
         {
@@ -34,9 +32,16 @@ namespace AbibacGame.Simulation
             {
                 throw new ArgumentNullException(nameof(slotTeachers), "slotTeachers cannot be null.");
             }
-            if (slotTeachers.Count == 0 || slotTeachers.Count < 0)
+            if (slotTeachers.Count == 0)
             {
                 throw new ArgumentException("slotTeachers cannot be empty.", nameof(slotTeachers));
+            }
+            for (int i = 0; i < slotTeachers.Count; i++)
+            {
+                if (slotTeachers[i] < 0)
+                {
+                    throw new ArgumentException($"Slot {i} has a negative teacher index.", nameof(slotTeachers));
+                }
             }
 
             _slotTeachers = new List<int>(slotTeachers);
@@ -47,7 +52,7 @@ namespace AbibacGame.Simulation
             }
         }
 
-        public int SlotCount => throw new NotImplementedException("Exercice 10a : SlotCount");
+        public int SlotCount => _slotTeachers.Count;
 
         /// <summary>Indice du prof qui tient ce créneau.</summary>
         public int TeacherOf(int slot)
@@ -94,8 +99,6 @@ namespace AbibacGame.Simulation
                 throw new ArgumentOutOfRangeException(nameof(slot), "slot is out of range.");
             }
             _slotActions[slot] = null;
-
-
         }
 
         /// <summary>Vide tous les créneaux (nouvelle semaine).</summary>
