@@ -359,6 +359,8 @@ GameObject:
   - component: {fileID: 1231116941}
   - component: {fileID: 1231116943}
   - component: {fileID: 1231116942}
+  - component: {fileID: 1231116945}
+  - component: {fileID: 1231116944}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -496,6 +498,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d8d04121d8e8419280ecb97d8c1bce79, type: 2}
   - {fileID: 11400000, guid: 59eae2676ab748eeb96401cca51b3e6c, type: 2}
   _timetable: {fileID: 11400000, guid: 84ac77410dd2465e807135b1300c8b44, type: 2}
+  _goals:
+  - {fileID: 11400000, guid: bb96db6df12c4c90829c5704a389b2cb, type: 2}
+  - {fileID: 11400000, guid: b446c7f2476c4fcea088cf3762cb09e6, type: 2}
+  - {fileID: 11400000, guid: ce90c8d52dd24961a83d074c8709a6c0, type: 2}
+  _fatiguePenaltyPerUse: 0.2
+  _fatigueMinEfficiency: 0.4
+  _fatigueRecoveryPerWeek: 1
+  _quizBonus: 0.15
   _students:
   - {fileID: 11400000, guid: 9a6cc64624424e49aa07990a29653804, type: 2}
   - {fileID: 11400000, guid: 36ac9377596a43e680a02d021f560ee8, type: 2}
@@ -533,7 +543,7 @@ MonoBehaviour:
     _boardDuration: 4
     _patrolDuration: 6
     _leaveDuration: 1.5
-  _lessonDuration: 20
+  _weekLessonDuration: 8
   _studentWalkDuration: 1.2
   _studentStagger: 0.2
   _fadeDuration: 0.35
@@ -622,6 +632,46 @@ MonoBehaviour:
   _pickRadius: 0.6
   _trendWeeks: 4
   _cursorOffset: {x: 20, y: 20}
+--- !u!114 &1231116944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71fc6159862c4ce0a7821920a6bb84a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _quiz: {fileID: 11400000, guid: 78b51f0042824f558edb72ec221eaa9c, type: 2}
+  _seed: 0
+--- !u!114 &1231116945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2a67735401b44e394e63172fdea27b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _events:
+  - {fileID: 11400000, guid: 84c057d078ea4d8a9f555ac02e397fa5, type: 2}
+  - {fileID: 11400000, guid: cac53aefa64c49b4bcaaae2008948c58, type: 2}
+  - {fileID: 11400000, guid: 61f276bb73264d82bec63cbab5a2e5cf, type: 2}
+  - {fileID: 11400000, guid: 695659f047d94ad5b967f7b5e7b4b01d, type: 2}
+  - {fileID: 11400000, guid: 92b92a2b63ae43cb8f8dd06066f8d532, type: 2}
+  - {fileID: 11400000, guid: 69eabd8c55684fb095e6cb6202f9de0c, type: 2}
+  - {fileID: 11400000, guid: e9ee5c826a8c43f38b8b308ba2b1f364, type: 2}
+  - {fileID: 11400000, guid: bde9e19147be4a81bbb9301d1d055493, type: 2}
+  - {fileID: 11400000, guid: d6ac639412ad4bb3976a101faa7c0ef1, type: 2}
+  - {fileID: 11400000, guid: f8a499fac4dc416898c8990cbe3ede50, type: 2}
+  _chancePerWeek: 0.4
+  _delay: 1.2
+  _seed: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
