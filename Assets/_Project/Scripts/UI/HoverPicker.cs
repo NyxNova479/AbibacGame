@@ -30,6 +30,7 @@ namespace AbibacGame.UI
         {
 
             int closestIndex = -1;
+            float squaredRadius = (radius * radius);
 
             if (points == null) throw new ArgumentNullException(nameof(points));
             if (radius < 0f) throw new ArgumentOutOfRangeException(nameof(radius));
@@ -38,10 +39,10 @@ namespace AbibacGame.UI
 
                 Vector2 point = points[i];
                 float distanceSquared = (point - cursor).sqrMagnitude;
-                if (distanceSquared <= radius * radius)
+                if (distanceSquared <= squaredRadius)
                 {
                     closestIndex = i;
-                    radius = distanceSquared;
+                    squaredRadius = distanceSquared;
 
                 }
             }
