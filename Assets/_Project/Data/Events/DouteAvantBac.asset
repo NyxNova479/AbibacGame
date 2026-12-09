@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: DouteAvantBac
+  m_EditorClassIdentifier: 
+  _title: "Doute avant le bac"
+  _text: "{eleve} reste après le cours : « Je ne suis pas sûr·e d'être à ma place en Abibac… »"
+  _target: 1
+  _weight: 1.2
+  _requiredGoal: {fileID: 0}
+  _choices:
+  - _label: "Prendre le temps de l'écouter"
+    _outcome: "Une demi-heure de discussion. {eleve} repart rassuré·e."
+    _euroCost: 0
+    _competenceDelta: 2
+    _autonomyDelta: 0
+    _belongingDelta: 8
+    _energyDelta: 0
+    _stressDelta: -8
+  - _label: "Lui proposer un élève tuteur"
+    _outcome: "Un camarade l'aide deux fois par semaine. Ça crée des liens."
+    _euroCost: 20
+    _competenceDelta: 5
+    _autonomyDelta: 0
+    _belongingDelta: 4
+    _energyDelta: 0
+    _stressDelta: 0
+  - _label: "L'encourager rapidement"
+    _outcome: "« Tu vas y arriver ! » C'est gentil, mais un peu court."
+    _euroCost: 0
+    _competenceDelta: 0
+    _autonomyDelta: 0
+    _belongingDelta: 0
+    _energyDelta: 0
+    _stressDelta: -2

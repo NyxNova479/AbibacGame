@@ -61,6 +61,9 @@ namespace AbibacGame.Core
         [Tooltip("Créneaux de cours de la semaine. Leurs profs doivent être dans la liste ci-dessus.")]
         [SerializeField] private TimetableDefinition _timetable;
 
+        [Header("Objectifs (étape 7) : atteints, ils débloquent des actions et des événements")]
+        [SerializeField] private List<GoalDefinition> _goals = new List<GoalDefinition>();
+
         [Header("Lassitude (exercice 13) : une action répétée rapporte moins")]
         [Tooltip("Efficacité perdue à chaque utilisation d'une même action (0.2 = −20 %).")]
         [Min(0f)] [SerializeField] private float _fatiguePenaltyPerUse = 0.2f;
@@ -76,6 +79,10 @@ namespace AbibacGame.Core
         private readonly List<StudyPlan> _plans = new List<StudyPlan>();
         private readonly List<StudentHistory> _histories = new List<StudentHistory>();
         private readonly List<TeacherDefinition> _validTeachers = new List<TeacherDefinition>();
+        private readonly List<GoalDefinition> _validGoals = new List<GoalDefinition>();
+        private readonly Dictionary<GoalDefinition, GoalTracker> _goalTrackers = new Dictionary<GoalDefinition, GoalTracker>();
+        private readonly Dictionary<TeacherDefinition, List<TeacherActionDefinition>> _unlockedActions =
+            new Dictionary<TeacherDefinition, List<TeacherActionDefinition>>();
         private readonly List<string> _slotLabels = new List<string>();
         private readonly TeacherActionRule _teacherActionRule = new TeacherActionRule();
         private readonly List<bool> _hasLeft = new List<bool>();
@@ -112,6 +119,12 @@ namespace AbibacGame.Core
         /// de trimestre (versée juste après, au changement de trimestre).
         /// </summary>
         public WeekSummary LastSummary { get; private set; }
+
+        /// <summary>Objectifs de la partie (étape 7), dans l'ordre de l'Inspector.</summary>
+        public IReadOnlyList<GoalDefinition> Goals => _validGoals;
+
+        /// <summary>Un objectif vient d'être atteint : ses actions sont débloquées.</summary>
+        public event Action<GoalDefinition> GoalReached;
 
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
         public event Action<IReadOnlyList<StudentWeekReport>> WeekSimulated;
@@ -156,6 +169,15 @@ namespace AbibacGame.Core
                 }
 
                 _validTeachers.Add(teacher);
+            }
+
+            foreach (GoalDefinition goal in _goals)
+            {
+                if (goal != null && !_goalTrackers.ContainsKey(goal))
+                {
+                    _validGoals.Add(goal);
+                    _goalTrackers.Add(goal, new GoalTracker(goal.Threshold, goal.WeeksRequired));
+                }
             }
 
             Timetable = CreateTimetable();
@@ -204,9 +226,127 @@ namespace AbibacGame.Core
 
             PayRunningCosts();
             CheckDropouts();
+            RecordGoals();
             LastSummary = new WeekSummary(ReportsOfRemainingStudents(), eurosBefore, Budget.Euros, lessonsPlayed, lessonsSkipped);
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek(); // peut déclencher TermEnded / CycleEnded, donc l'évaluation de fin
+        }
+
+        /// <summary>Actions disponibles pour ce prof : les siennes, plus celles débloquées par les objectifs.</summary>
+        public IReadOnlyList<TeacherActionDefinition> ActionsOf(TeacherDefinition teacher)
+        {
+            if (!_unlockedActions.TryGetValue(teacher, out List<TeacherActionDefinition> unlocked))
+            {
+                return teacher.Actions;
+            }
+
+            var all = new List<TeacherActionDefinition>(teacher.Actions);
+            all.AddRange(unlocked);
+            return all;
+        }
+
+        public bool IsGoalReached(GoalDefinition goal) => goal == null || (_goalTrackers.TryGetValue(goal, out GoalTracker tracker) && tracker.IsReached);
+
+        /// <summary>Suivi de l'objectif (série de semaines, avancement), ou null s'il n'est pas dans la liste.</summary>
+        public GoalTracker GoalProgress(GoalDefinition goal) => goal != null && _goalTrackers.TryGetValue(goal, out GoalTracker tracker) ? tracker : null;
+
+        /// <summary>Valeur actuelle de la mesure d'un objectif, sur les élèves encore dans la section.</summary>
+        public float MetricValue(GoalMetric metric)
+        {
+            if (metric == GoalMetric.Budget)
+            {
+                return Budget.Euros;
+            }
+
+            float sum = 0f;
+            int count = 0;
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (_hasLeft[i])
+                {
+                    continue;
+                }
+
+                StudentState student = _studentStates[i];
+                sum += metric switch
+                {
+                    GoalMetric.AverageMotivation => student.Motivation,
+                    GoalMetric.AverageCompetence => student.Competence,
+                    GoalMetric.AverageBelonging => student.Belonging,
+                    GoalMetric.AverageGermanLevel => student.GermanLevel,
+                    GoalMetric.AverageHistoryLevel => student.HistoryLevel,
+                    _ => 0f,
+                };
+                count++;
+            }
+
+            return count > 0 ? sum / count : 0f;
+        }
+
+        /// <summary>
+        /// Applique le choix d'un événement de vie : paie (ou encaisse) ses euros, puis applique son effet
+        /// à un élève (studentIndex ≥ 0) ou à toute la classe (-1). Faux, sans rien changer, si on ne peut pas payer.
+        /// </summary>
+        public bool ApplyEventChoice(LifeEventChoice choice, int studentIndex)
+        {
+            if (choice == null) throw new ArgumentNullException(nameof(choice));
+            if (choice.EuroCost > 0 && !Budget.TrySpend(choice.EuroCost))
+            {
+                return false;
+            }
+
+            if (choice.EuroCost < 0)
+            {
+                Budget.Add(-choice.EuroCost);
+            }
+
+            TeacherActionEffect effect = choice.CreateEffect();
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (_hasLeft[i] || (studentIndex >= 0 && i != studentIndex))
+                {
+                    continue;
+                }
+
+                _teacherActionRule.ApplyToStudent(_studentStates[i], effect, 1f);
+            }
+
+            PlanningChanged?.Invoke(); // le budget a pu changer : l'agenda recalcule ce qui est payable
+            return true;
+        }
+
+        // Chaque semaine, chaque objectif note la valeur de sa mesure ; s'il vient d'être atteint,
+        // ses actions rejoignent la liste de leur prof.
+        private void RecordGoals()
+        {
+            foreach (GoalDefinition goal in _validGoals)
+            {
+                if (!_goalTrackers[goal].Record(MetricValue(goal.Metric)))
+                {
+                    continue;
+                }
+
+                foreach (UnlockedAction unlock in goal.UnlockedActions)
+                {
+                    if (unlock.Teacher == null || unlock.Action == null)
+                    {
+                        continue;
+                    }
+
+                    if (!_unlockedActions.TryGetValue(unlock.Teacher, out List<TeacherActionDefinition> list))
+                    {
+                        list = new List<TeacherActionDefinition>();
+                        _unlockedActions.Add(unlock.Teacher, list);
+                    }
+
+                    if (!list.Contains(unlock.Action))
+                    {
+                        list.Add(unlock.Action);
+                    }
+                }
+
+                GoalReached?.Invoke(goal);
+            }
         }
 
         /// <summary>Libellé du créneau (« Lundi »…).</summary>
@@ -228,7 +368,7 @@ namespace AbibacGame.Core
             }
 
             bool belongsToTeacher = false;
-            foreach (TeacherActionDefinition known in SlotTeacher(slot).Actions)
+            foreach (TeacherActionDefinition known in ActionsOf(SlotTeacher(slot)))
             {
                 belongsToTeacher |= known == action;
             }

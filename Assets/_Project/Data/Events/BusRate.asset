@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: BusRate
+  m_EditorClassIdentifier: 
+  _title: "Bus raté"
+  _text: "{eleve} arrive essoufflé·e avec vingt minutes de retard : le bus n'est jamais passé."
+  _target: 1
+  _weight: 1.5
+  _requiredGoal: {fileID: 0}
+  _choices:
+  - _label: "Lui résumer le début du cours"
+    _outcome: "{eleve} rattrape vite et te remercie d'un grand sourire."
+    _euroCost: 0
+    _competenceDelta: 3
+    _autonomyDelta: 0
+    _belongingDelta: 4
+    _energyDelta: 0
+    _stressDelta: 0
+  - _label: "Lui donner la fiche à lire seul·e"
+    _outcome: "{eleve} lit la fiche dans son coin. Pas génial, mais ça avance."
+    _euroCost: 0
+    _competenceDelta: 0
+    _autonomyDelta: 3
+    _belongingDelta: 0
+    _energyDelta: 0
+    _stressDelta: 2

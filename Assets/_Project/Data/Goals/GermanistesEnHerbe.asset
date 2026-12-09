@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab0368e841247deab4c5746130d79e9, type: 3}
+  m_Name: GermanistesEnHerbe
+  m_EditorClassIdentifier: 
+  _title: "Germanistes en herbe"
+  _description: "Niveau d'allemand moyen d'au moins 12/20 pendant 2 semaines d'affilée. Débloque le club de débat (M. Griek)."
+  _metric: 3
+  _threshold: 12
+  _weeksRequired: 2
+  _unlockedActions:
+  - _teacher: {fileID: 11400000, guid: 40c52ff002e64687b6f4096d1c6837da, type: 2}
+    _action: {fileID: 11400000, guid: b8dab2c6c75d46c481371263668b35ca, type: 2}

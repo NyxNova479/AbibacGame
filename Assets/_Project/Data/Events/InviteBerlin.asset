@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: InviteBerlin
+  m_EditorClassIdentifier: 
+  _title: "Un Berlinois en classe"
+  _text: "Un ancien Berlinois de l'Est, de passage, propose de venir raconter la chute du Mur à la section."
+  _target: 0
+  _weight: 1
+  _requiredGoal: {fileID: 11400000, guid: ce90c8d52dd24961a83d074c8709a6c0, type: 2}
+  _choices:
+  - _label: "L'inviter (défraiement)"
+    _outcome: "Deux heures de témoignage. Personne ne regarde son téléphone."
+    _euroCost: 50
+    _competenceDelta: 4
+    _autonomyDelta: 0
+    _belongingDelta: 5
+    _energyDelta: 0
+    _stressDelta: -2
+  - _label: "Organiser une visio"
+    _outcome: "Moins d'émotion qu'en vrai, mais quelle rencontre."
+    _euroCost: 0
+    _competenceDelta: 3
+    _autonomyDelta: 0
+    _belongingDelta: 2
+    _energyDelta: 0
+    _stressDelta: 0

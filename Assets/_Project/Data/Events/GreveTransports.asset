@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: GreveTransports
+  m_EditorClassIdentifier: 
+  _title: "Grève des transports"
+  _text: "Grève des bus toute la journée : la moitié de la classe ne pourra pas venir."
+  _target: 0
+  _weight: 1
+  _requiredGoal: {fileID: 0}
+  _choices:
+  - _label: "Cours en visio, exceptionnellement"
+    _outcome: "Les micros grésillent, mais tout le monde suit depuis chez soi."
+    _euroCost: 30
+    _competenceDelta: 2
+    _autonomyDelta: 0
+    _belongingDelta: 0
+    _energyDelta: -2
+    _stressDelta: 0
+  - _label: "Journée de travail en autonomie"
+    _outcome: "Chacun avance à son rythme. Certains en profitent pour souffler."
+    _euroCost: 0
+    _competenceDelta: 0
+    _autonomyDelta: 4
+    _belongingDelta: -2
+    _energyDelta: 0
+    _stressDelta: 0

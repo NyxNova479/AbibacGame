@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: Weihnachtsmarkt
+  m_EditorClassIdentifier: 
+  _title: "Weihnachtsmarkt"
+  _text: "Les élèves proposent d'organiser un petit marché de Noël allemand au lycée : Stollen, Lebkuchen et chants."
+  _target: 0
+  _weight: 0.8
+  _requiredGoal: {fileID: 0}
+  _choices:
+  - _label: "Financer le marché"
+    _outcome: "Le hall sent la cannelle. Les autres classes viennent goûter, la section est fière."
+    _euroCost: 80
+    _competenceDelta: 0
+    _autonomyDelta: 0
+    _belongingDelta: 8
+    _energyDelta: 0
+    _stressDelta: -4
+  - _label: "Les laisser s'organiser seuls"
+    _outcome: "Ils se débrouillent avec les moyens du bord. Petit marché, mais c'est le leur."
+    _euroCost: 0
+    _competenceDelta: 0
+    _autonomyDelta: 5
+    _belongingDelta: 3
+    _energyDelta: -2
+    _stressDelta: 0
