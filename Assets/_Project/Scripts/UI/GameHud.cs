@@ -36,6 +36,7 @@ namespace AbibacGame.UI
         private readonly List<VisualElement> _slotRows = new List<VisualElement>();
         private readonly List<List<Button>> _slotButtons = new List<List<Button>>();
         private readonly List<Label> _slotWarnings = new List<Label>();
+        private readonly List<(Label Cost, TeacherActionDefinition Action)> _costLabels = new List<(Label, TeacherActionDefinition)>();
         private readonly List<Label> _teacherLines = new List<Label>();
 
         private GameLoop _gameLoop;
@@ -413,6 +414,7 @@ namespace AbibacGame.UI
                     actionName.AddToClassList("action-name");
                     var cost = new Label($"{action.EnergyCost} énergie · {action.EuroCost} €");
                     cost.AddToClassList("action-cost");
+                    _costLabels.Add((cost, action));
                     button.Add(actionName);
                     button.Add(cost);
                     buttons.Add(button);
@@ -496,6 +498,17 @@ namespace AbibacGame.UI
                 }
 
                 _slotWarnings[slot].style.display = chosen != null && !affordable[slot] ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+
+            // Coût et lassitude de chaque action : « 3 énergie · 20 € · efficacité 60 % » quand elle s'use.
+            foreach ((Label cost, TeacherActionDefinition action) in _costLabels)
+            {
+                float efficiency = _gameLoop.Fatigue.EfficiencyOf(action);
+                bool tired = efficiency < 0.999f;
+                cost.text = tired
+                    ? $"{action.EnergyCost} énergie · {action.EuroCost} € · efficacité {Mathf.RoundToInt(efficiency * 100f)} %"
+                    : $"{action.EnergyCost} énergie · {action.EuroCost} €";
+                cost.EnableInClassList("tired", tired);
             }
 
             for (int t = 0; t < _teacherLines.Count; t++)

@@ -244,9 +244,16 @@
 
 .action-cost {
     font-size: 14px;
+    white-space: normal;
     -unity-text-align: middle-center;
     color: #F5ECD7;
     opacity: 0.85;
+}
+
+/* Action lassée : le coût passe en orange clair pour attirer l'œil. */
+.action-cost.tired {
+    color: #FFC27A;
+    opacity: 1;
 }
 
 /* Bulles de dialogue : ancrées par le bas au milieu (translate), au-dessus de la tête qui parle. */

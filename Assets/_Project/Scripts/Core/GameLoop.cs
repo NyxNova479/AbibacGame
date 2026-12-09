@@ -61,6 +61,14 @@ namespace AbibacGame.Core
         [Tooltip("Créneaux de cours de la semaine. Leurs profs doivent être dans la liste ci-dessus.")]
         [SerializeField] private TimetableDefinition _timetable;
 
+        [Header("Lassitude (exercice 13) : une action répétée rapporte moins")]
+        [Tooltip("Efficacité perdue à chaque utilisation d'une même action (0.2 = −20 %).")]
+        [Min(0f)] [SerializeField] private float _fatiguePenaltyPerUse = 0.2f;
+        [Tooltip("Efficacité minimale, même très lassée.")]
+        [Range(0f, 1f)] [SerializeField] private float _fatigueMinEfficiency = 0.4f;
+        [Tooltip("Points de lassitude récupérés par une action laissée de côté pendant une semaine.")]
+        [Min(0f)] [SerializeField] private float _fatigueRecoveryPerWeek = 1f;
+
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
@@ -92,6 +100,9 @@ namespace AbibacGame.Core
         /// Le plan est GARDÉ d'une semaine à l'autre : le joueur n'a qu'à ajuster.
         /// </summary>
         public WeekTimetable<TeacherActionDefinition> Timetable { get; private set; }
+
+        /// <summary>Lassitude de chaque action (exercice 13) : lue par l'agenda pour afficher l'efficacité.</summary>
+        public ActionFatigue<TeacherActionDefinition> Fatigue { get; private set; }
 
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
@@ -148,6 +159,7 @@ namespace AbibacGame.Core
             }
 
             Timetable = CreateTimetable();
+            Fatigue = new ActionFatigue<TeacherActionDefinition>(_fatiguePenaltyPerUse, _fatigueMinEfficiency, _fatigueRecoveryPerWeek);
 
             foreach (StudentDefinition definition in _students)
             {
@@ -291,15 +303,13 @@ namespace AbibacGame.Core
         public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
 
         // Joue les créneaux de la semaine dans l'ordre : ceux qui passent (énergie, budget) sont payés, et leur
-        // effet s'applique à chaque élève présent (classe entière, efficacité 1 pour l'instant : le mini-exercice
-        // d'allemand et la relation prof-élève la feront varier). Les besoins changent AVANT la simulation, donc
+        // effet s'applique à chaque élève présent (classe entière), multiplié par l'efficacité de lassitude (exercice 13). Les besoins changent AVANT la simulation, donc
         // la motivation réagit dès cette semaine. Renvoie les plans de travail de la semaine, et compte les cours
         // joués et sautés (faute d'énergie ou d'argent) pour le bilan.
         private List<StudyPlan> PlayTimetable(out int lessonsPlayed, out int lessonsSkipped)
         {
             lessonsPlayed = 0;
             lessonsSkipped = 0;
-            const float efficiency = 1f;
             bool[] affordable = PreviewAffordability();
             var weekPlans = new List<StudyPlan>(_plans);
 
@@ -320,6 +330,8 @@ namespace AbibacGame.Core
                 lessonsPlayed++;
                 Budget.TrySpend(action.EuroCost); // passe forcément : l'aperçu l'a vérifié dans le même ordre
                 TeacherActionEffect effect = action.CreateEffect();
+                // Lassitude : la 2e utilisation d'une même action (cette semaine ou la précédente) rapporte moins.
+                float efficiency = Fatigue.Use(action);
                 for (int i = 0; i < _studentStates.Count; i++)
                 {
                     if (_hasLeft[i])
@@ -332,6 +344,7 @@ namespace AbibacGame.Core
                 }
             }
 
+            Fatigue.EndWeek(); // les actions laissées de côté cette semaine récupèrent
             return weekPlans;
         }
 
