@@ -133,6 +133,12 @@ namespace AbibacGame.Editor
             FindOrThrow(serialized, "_teacherDeskSprite").objectReferenceValue = LoadSprite("TeacherDesk");
             FindOrThrow(serialized, "_boardSprite").objectReferenceValue = LoadSprite("Board");
             FindOrThrow(serialized, "_doorSprite").objectReferenceValue = LoadSprite("Door");
+            FindOrThrow(serialized, "_wallSprite").objectReferenceValue = LoadSprite("WallTile");
+            FindOrThrow(serialized, "_corridorSprite").objectReferenceValue = LoadSprite("CorridorFloor");
+            FindOrThrow(serialized, "_windowSprite").objectReferenceValue = LoadSprite("Window");
+            FindOrThrow(serialized, "_clockSprite").objectReferenceValue = LoadSprite("Clock");
+            FindOrThrow(serialized, "_plantSprite").objectReferenceValue = LoadSprite("Plant");
+            FindOrThrow(serialized, "_lockerSprite").objectReferenceValue = LoadSprite("Locker");
             FindOrThrow(serialized, "_historyRoom._floor").objectReferenceValue = LoadSprite("FloorHistory");
             FindOrThrow(serialized, "_historyRoom._poster").objectReferenceValue = LoadSprite("PosterHistory");
             FindOrThrow(serialized, "_literatureRoom._floor").objectReferenceValue = LoadSprite("FloorLiterature");

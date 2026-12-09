@@ -2,20 +2,20 @@
 
 .hud {
     flex-grow: 1;
-    padding: 12px;
+    padding: 16px;
 }
 
 .top-bar {
     flex-direction: row;
     align-items: center;
-    padding: 6px 12px;
+    padding: 8px 16px;
     background-color: rgba(34, 32, 52, 0.92);
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
 .top-text {
-    margin-right: 28px;
-    font-size: 20px;
+    margin-right: 36px;
+    font-size: 26px;
     -unity-font-style: bold;
     color: #F5ECD7;
 }
@@ -35,7 +35,13 @@
 .body {
     flex-grow: 1;
     flex-direction: row;
-    margin-top: 12px;
+    margin-top: 16px;
+}
+
+/* Colonne de gauche : un peu plus de la moitié de l'écran, l'emploi du temps est le cœur du jeu. */
+.side {
+    width: 56%;
+    margin-right: 16px;
 }
 
 .room-area {
@@ -46,8 +52,8 @@
 /* Bilan de la semaine, en haut de la salle. */
 .banner {
     display: none;
-    padding: 6px 16px;
-    font-size: 18px;
+    padding: 8px 20px;
+    font-size: 22px;
     -unity-font-style: bold;
     color: #F5ECD7;
     background-color: rgba(34, 32, 52, 0.88);
@@ -87,72 +93,122 @@
 }
 
 .card {
-    padding: 10px;
-    background-color: rgba(245, 236, 215, 0.95);
-    border-width: 2px;
+    padding: 14px;
+    background-color: rgba(245, 236, 215, 0.96);
+    border-width: 3px;
     border-color: #222034;
-    border-radius: 6px;
+    border-radius: 8px;
 }
 
-.teachers {
-    margin-top: 12px;
+.card-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
 }
 
 .card-title {
-    margin-bottom: 6px;
-    font-size: 18px;
+    font-size: 24px;
     -unity-font-style: bold;
     color: #222034;
+}
+
+.teachers {
+    margin-top: 14px;
+}
+
+/* Agenda : un jour par colonne, les cours empilés dans chaque jour. */
+.days {
+    flex-direction: row;
+}
+
+.day {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 4px;
+}
+
+.day-title {
+    padding: 4px;
+    margin-bottom: 6px;
+    font-size: 20px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #F5ECD7;
+    background-color: #222034;
+    border-radius: 6px;
 }
 
 .slot {
-    margin-bottom: 6px;
-    padding: 4px 6px;
-    border-radius: 4px;
+    margin-bottom: 8px;
+    padding: 6px;
+    background-color: rgba(139, 94, 60, 0.15);
+    border-width: 2px;
+    border-color: rgba(34, 32, 52, 0.3);
+    border-radius: 6px;
 }
 
 .slot.playing {
-    background-color: rgba(230, 190, 90, 0.5);
+    background-color: rgba(230, 190, 90, 0.6);
+    border-color: #C9962E;
 }
 
 .slot-title {
-    font-size: 14px;
+    font-size: 18px;
     -unity-font-style: bold;
+    white-space: normal;
     color: #222034;
 }
 
-.slot-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
+.slot-subject {
+    margin-bottom: 4px;
+    font-size: 14px;
+    white-space: normal;
+    -unity-font-style: italic;
+    color: #55506A;
 }
 
 .warning {
-    font-size: 12px;
+    margin-top: 2px;
+    font-size: 14px;
+    white-space: normal;
     color: #B23E3E;
 }
 
 .hint {
-    margin-top: 4px;
-    font-size: 13px;
+    font-size: 17px;
     color: #55506A;
 }
 
+.footer-hint {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #F5ECD7;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: #222034;
+}
+
+.teacher-list {
+    flex-direction: row;
+}
+
 .teacher-line {
-    margin-bottom: 4px;
-    font-size: 14px;
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 8px;
+    font-size: 18px;
     color: #222034;
 }
 
 /* Boutons : sans thème par défaut, on dessine tout nous-mêmes. */
 .unity-button {
-    margin: 2px;
-    padding: 3px 8px;
-    font-size: 13px;
+    margin: 3px;
+    padding: 5px 12px;
+    font-size: 18px;
     color: #F5ECD7;
     background-color: #8B5E3C;
     border-width: 2px;
     border-color: #222034;
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 .unity-button:hover {
@@ -168,12 +224,34 @@
 }
 
 .unity-button.primary {
-    font-size: 16px;
+    font-size: 22px;
     background-color: #52825A;
 }
 
 .unity-button:disabled {
     opacity: 0.5;
+}
+
+/* Bouton d'action dans un cours : nom sur une ligne, coût en dessous. */
+.action-button {
+    margin: 2px 0;
+    padding: 4px 6px;
+    align-items: stretch;
+}
+
+.action-name {
+    font-size: 16px;
+    -unity-font-style: bold;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #F5ECD7;
+}
+
+.action-cost {
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    color: #F5ECD7;
+    opacity: 0.85;
 }
 
 /* Bulles de dialogue : ancrées par le bas au milieu (translate), au-dessus de la tête qui parle. */
@@ -212,4 +290,60 @@
 
 .bubble:hover .bubble-translation {
     display: flex;
+}
+
+/* Menus : voile sombre plein écran, carte centrée. Cachés par défaut (GameMenus les montre). */
+.overlay {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(20, 18, 32, 0.75);
+}
+
+.title-screen {
+    background-color: rgba(20, 18, 32, 0.6);
+}
+
+.menu-card {
+    width: 560px;
+    padding: 28px 36px;
+    align-items: stretch;
+    background-color: #F5ECD7;
+    border-width: 4px;
+    border-color: #222034;
+    border-radius: 12px;
+}
+
+.menu-title {
+    margin-bottom: 16px;
+    font-size: 40px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.game-title {
+    font-size: 72px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.game-subtitle {
+    margin: 8px 0 24px 0;
+    font-size: 20px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+.unity-button.menu-button {
+    margin: 6px 0;
+    padding: 10px;
+    font-size: 26px;
 }

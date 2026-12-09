@@ -45,6 +45,8 @@ namespace AbibacGame.UI
         private Label _weekCost;
         private Button _nextWeek;
         private Button _nextTerm;
+        private Button _speedButton;
+        private int _speedIndex;
         private int _highlightedSlot = -1;
         private VisualElement _root;
         private VisualElement _roomArea;
@@ -62,6 +64,16 @@ namespace AbibacGame.UI
         [Tooltip("Vitesse minimale du compteur de budget (euros par seconde).")]
         [Min(1f)] [SerializeField] private float _minCountSpeed = 60f;
 
+        [Header("Vitesse")]
+        [Tooltip("Vitesses proposées par le bouton (cycle). N'accélère que l'affichage : la simulation est instantanée.")]
+        [SerializeField] private float[] _speeds = { 1f, 2f, 3f };
+
+        /// <summary>Vitesse choisie par le joueur (multiplicateur de Time.timeScale hors pause).</summary>
+        public float GameSpeed => _speeds != null && _speeds.Length > 0 ? _speeds[_speedIndex] : 1f;
+
+        /// <summary>Levé quand le joueur change de vitesse.</summary>
+        public event Action<float> GameSpeedChanged;
+
         /// <summary>
         /// Zone libre pour la salle, en coordonnées de viewport (0 à 1, origine en BAS à gauche comme Camera.rect).
         /// Tout l'écran tant que la mise en page n'est pas calculée.
@@ -70,6 +82,12 @@ namespace AbibacGame.UI
 
         /// <summary>Levé quand la zone libre change (premier calcul de la mise en page, redimensionnement).</summary>
         public event Action<Rect> RoomViewportChanged;
+
+        /// <summary>Racine du panneau (menus, etc.). Null avant Start.</summary>
+        public VisualElement Root => _root;
+
+        /// <summary>Levé à la fin de Start, quand la mise en page est chargée (Root et WorldLayer prêts).</summary>
+        public event Action Ready;
 
         /// <summary>Calque plein écran sous les cartes, pour les éléments posés sur la salle (bulles). Null avant Start.</summary>
         public VisualElement WorldLayer { get; private set; }
@@ -116,19 +134,24 @@ namespace AbibacGame.UI
             _nextTerm = root.Q<Button>("next-term");
             _nextWeek.clicked += _gameLoop.NextWeek;
             _nextTerm.clicked += () => _gameLoop.NextWeeks(_gameLoop.WeeksPerTerm);
+            _speedButton = root.Q<Button>("speed");
+            _speedButton.clicked += CycleSpeed;
+            ApplySpeed();
 
             _shownEuros = _lastEuros = _gameLoop.Budget.Euros;
-            BuildSlots(root.Q<VisualElement>("slots"));
+            BuildAgenda(root.Q<VisualElement>("days"));
             BuildTeachers(root.Q<VisualElement>("teacher-list"));
 
             _gameLoop.PlanningChanged += Refresh;
             _gameLoop.WeekSimulated += HandleWeekSimulated;
             _gameLoop.GameEnded += HandleGameEnded;
             Refresh();
+            Ready?.Invoke();
         }
 
         private void OnDestroy()
         {
+            Time.timeScale = 1f; // ne pas laisser l'éditeur accéléré après Play
             if (_gameLoop == null)
             {
                 return;
@@ -310,21 +333,38 @@ namespace AbibacGame.UI
 
         private void HandleGameEnded(GameOutcome outcome) => Refresh();
 
-        private void BuildSlots(VisualElement container)
+        // Agenda : une colonne par jour (créneaux qui ont le même libellé, dans l'ordre de la semaine),
+        // une carte par cours, un bouton par action du prof (nom, puis coût en dessous).
+        private void BuildAgenda(VisualElement container)
         {
             WeekTimetable<TeacherActionDefinition> timetable = _gameLoop.Timetable;
+            VisualElement day = null;
+            string dayLabel = null;
             for (int slot = 0; slot < timetable.SlotCount; slot++)
             {
+                string label = _gameLoop.SlotLabel(slot);
+                if (day == null || label != dayLabel)
+                {
+                    day = new VisualElement();
+                    day.AddToClassList("day");
+                    var dayTitle = new Label(label);
+                    dayTitle.AddToClassList("day-title");
+                    day.Add(dayTitle);
+                    container.Add(day);
+                    dayLabel = label;
+                }
+
                 TeacherDefinition teacher = _gameLoop.SlotTeacher(slot);
                 var row = new VisualElement();
                 row.AddToClassList("slot");
 
-                var title = new Label($"{_gameLoop.SlotLabel(slot)} · {teacher.DisplayName}");
+                var title = new Label(teacher.DisplayName);
                 title.AddToClassList("slot-title");
                 row.Add(title);
+                var subject = new Label(teacher.Subject);
+                subject.AddToClassList("slot-subject");
+                row.Add(subject);
 
-                var actionsRow = new VisualElement();
-                actionsRow.AddToClassList("slot-actions");
                 var buttons = new List<Button>();
                 int slotIndex = slot; // copie locale : chaque lambda doit garder SON créneau
                 foreach (TeacherActionDefinition action in teacher.Actions)
@@ -336,25 +376,48 @@ namespace AbibacGame.UI
 
                     var button = new Button(() => ToggleAction(slotIndex, action))
                     {
-                        text = $"{action.DisplayName} ({action.EnergyCost}⚡ {action.EuroCost}€)",
                         tooltip = action.Description,
                         userData = action,
                     };
+                    button.AddToClassList("action-button");
+                    var actionName = new Label(action.DisplayName);
+                    actionName.AddToClassList("action-name");
+                    var cost = new Label($"{action.EnergyCost} énergie · {action.EuroCost} €");
+                    cost.AddToClassList("action-cost");
+                    button.Add(actionName);
+                    button.Add(cost);
                     buttons.Add(button);
-                    actionsRow.Add(button);
+                    row.Add(button);
                 }
 
-                row.Add(actionsRow);
-
-                var warning = new Label("Pas assez d'énergie ou d'argent : ce cours sera sauté.");
+                var warning = new Label("Pas assez d'énergie ou d'argent : cours sauté.");
                 warning.AddToClassList("warning");
                 row.Add(warning);
 
-                container.Add(row);
+                day.Add(row);
                 _slotRows.Add(row);
                 _slotButtons.Add(buttons);
                 _slotWarnings.Add(warning);
             }
+        }
+
+        private void CycleSpeed()
+        {
+            if (_speeds == null || _speeds.Length == 0)
+            {
+                return;
+            }
+
+            _speedIndex = (_speedIndex + 1) % _speeds.Length;
+            ApplySpeed();
+        }
+
+        private void ApplySpeed()
+        {
+            _speedIndex = _speeds != null && _speeds.Length > 0 ? Mathf.Clamp(_speedIndex, 0, _speeds.Length - 1) : 0;
+            _speedButton.text = $"Vitesse {GameSpeed:0.#}×";
+            Time.timeScale = GameSpeed;
+            GameSpeedChanged?.Invoke(GameSpeed);
         }
 
         private void BuildTeachers(VisualElement container)
@@ -407,10 +470,10 @@ namespace AbibacGame.UI
             {
                 TeacherDefinition teacher = _gameLoop.Teachers[t];
                 _teacherLines[t].text =
-                    $"{teacher.DisplayName} : énergie {_gameLoop.RemainingEnergy(t)} / {teacher.EnergyPerWeek}";
+                    $"{teacher.DisplayName}\nénergie {_gameLoop.RemainingEnergy(t)} / {teacher.EnergyPerWeek}";
             }
 
-            _weekCost.text = $"Cette semaine : {_gameLoop.PlannedEuros()} € d'actions (+ frais de fonctionnement)";
+            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)";
         }
 
         private static PanelSettings CreatePanelSettings()

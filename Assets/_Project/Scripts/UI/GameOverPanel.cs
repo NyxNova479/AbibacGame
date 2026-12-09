@@ -1,14 +1,13 @@
 using AbibacGame.Core;
 using AbibacGame.Simulation;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace AbibacGame.UI
 {
     /// <summary>
     /// Écran de fin en IMGUI (provisoire) : s'affiche au centre quand le GameLoop annonce la fin de partie.
     /// Donne le verdict, puis une ligne par élève : note à l'Abitur, réussite, ou départ de la section.
-    /// C'est l'ébauche de l'« épilogue » du GDD. « Rejouer » recharge la scène.
+    /// C'est l'ébauche de l'« épilogue » du GDD. « Rejouer » recharge la scène (sans l'écran titre).
     /// À placer sur le même GameObject que le GameLoop.
     /// </summary>
     [RequireComponent(typeof(GameLoop))]
@@ -54,7 +53,7 @@ namespace AbibacGame.UI
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Rejouer"))
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                GameMenus.Restart(showTitle: false); // recharge la scène, sans repasser par l'écran titre
             }
 
             GUILayout.EndArea();
