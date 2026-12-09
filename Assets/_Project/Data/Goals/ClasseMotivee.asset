@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab0368e841247deab4c5746130d79e9, type: 3}
+  m_Name: ClasseMotivee
+  m_EditorClassIdentifier: 
+  _title: "Classe motivée"
+  _description: "Motivation moyenne d'au moins 65 pendant 3 semaines d'affilée. Débloque l'échange avec le lycée partenaire (Mme Riehm) et de nouveaux événements."
+  _metric: 0
+  _threshold: 65
+  _weeksRequired: 3
+  _unlockedActions:
+  - _teacher: {fileID: 11400000, guid: 59eae2676ab748eeb96401cca51b3e6c, type: 2}
+    _action: {fileID: 11400000, guid: 668ccc7416b04bcaa166b31fe48094c8, type: 2}

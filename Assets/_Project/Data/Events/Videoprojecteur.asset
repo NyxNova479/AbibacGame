@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db75d2bf24f48fda618be9716bf765b, type: 3}
+  m_Name: Videoprojecteur
+  m_EditorClassIdentifier: 
+  _title: "Panne de vidéoprojecteur"
+  _text: "Le vidéoprojecteur rend l'âme en plein cours, juste avant le documentaire sur la chute du Mur."
+  _target: 0
+  _weight: 1
+  _requiredGoal: {fileID: 0}
+  _choices:
+  - _label: "Le faire réparer tout de suite"
+    _outcome: "Technicien, nouvelle lampe : le documentaire passe le lendemain."
+    _euroCost: 60
+    _competenceDelta: 2
+    _autonomyDelta: 0
+    _belongingDelta: 0
+    _energyDelta: 0
+    _stressDelta: 0
+  - _label: "Improviser un débat à la place"
+    _outcome: "Sans écran, la classe se met à parler. Plus qu'on ne l'aurait cru."
+    _euroCost: 0
+    _competenceDelta: 0
+    _autonomyDelta: 3
+    _belongingDelta: 3
+    _energyDelta: 0
+    _stressDelta: 1

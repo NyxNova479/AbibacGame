@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 432ffc8d505e48b6a1f18988f190cbb4, type: 3}
+  m_Name: QuestionsAllemand
+  m_EditorClassIdentifier: 
+  _questions:
+  - _prompt: "Die Berliner Mauer fiel ___ 9. November 1989."
+    _hint: "Le mur de Berlin est tombé le 9 novembre 1989."
+    _choices:
+    - "um"
+    - "am"
+    - "im"
+    _correctIndex: 1
+    _explanation: "Devant une date précise (un jour), on utilise « am » (an + dem)."
+  - _prompt: "Nach dem Krieg wurde Deutschland in vier Besatzungszonen ___."
+    _hint: "Après la guerre, l'Allemagne fut divisée en quatre zones d'occupation."
+    _choices:
+    - "geteilt"
+    - "geteilen"
+    - "teilte"
+    _correctIndex: 0
+    _explanation: "Passif : werden + participe II (teilen → geteilt)."
+  - _prompt: "Ich interessiere mich ___ die Geschichte der DDR."
+    _hint: "Je m'intéresse à l'histoire de la RDA."
+    _choices:
+    - "über"
+    - "für"
+    - "an"
+    _correctIndex: 1
+    _explanation: "sich interessieren für + accusatif."
+  - _prompt: "Kafka ist der Autor ___ Romans „Der Process“."
+    _hint: "Kafka est l'auteur du roman « Le Procès »."
+    _choices:
+    - "des"
+    - "den"
+    - "dem"
+    _correctIndex: 0
+    _explanation: "Génitif masculin : des Romans (avec -s au nom)."
+  - _prompt: "Wenn ich mehr Zeit ___, würde ich nach Berlin fahren."
+    _hint: "Si j'avais plus de temps, j'irais à Berlin."
+    _choices:
+    - "hatte"
+    - "hätte"
+    - "habe"
+    _correctIndex: 1
+    _explanation: "Hypothèse irréelle : subjonctif II (hätte) avec würde + infinitif."
+  - _prompt: "Die Schüler, ___ das Abibac machen, lernen viel Geschichte auf Deutsch."
+    _hint: "Les élèves qui font l'Abibac apprennent beaucoup d'histoire en allemand."
+    _choices:
+    - "die"
+    - "denen"
+    - "deren"
+    _correctIndex: 0
+    _explanation: "Pronom relatif sujet au pluriel : die (nominatif)."
+  - _prompt: "Der Lehrer, ___ ich das Buch gegeben habe, ist sehr nett."
+    _hint: "Le professeur à qui j'ai donné le livre est très gentil."
+    _choices:
+    - "den"
+    - "dem"
+    - "der"
+    _correctIndex: 1
+    _explanation: "geben + datif (à qui ?) : pronom relatif datif masculin dem."
+  - _prompt: "Trotz ___ Regens gingen wir zum Weihnachtsmarkt."
+    _hint: "Malgré la pluie, nous sommes allés au marché de Noël."
+    _choices:
+    - "des"
+    - "dem"
+    - "den"
+    _correctIndex: 0
+    _explanation: "trotz est suivi du génitif : trotz des Regens."
+  - _prompt: "Ich freue mich schon ___ die Ferien."
+    _hint: "J'ai déjà hâte d'être en vacances."
+    _choices:
+    - "über"
+    - "auf"
+    - "für"
+    _correctIndex: 1
+    _explanation: "sich freuen auf = se réjouir d'une chose à venir ; über = d'une chose déjà là."
+  - _prompt: "Ich weiß, dass das Abitur nicht leicht ___."
+    _hint: "Je sais que l'Abitur n'est pas facile."
+    _choices:
+    - "bist"
+    - "sein"
+    - "ist"
+    _correctIndex: 2
+    _explanation: "Dans une subordonnée (dass…), le verbe conjugué va à la fin."
+  - _prompt: "Die Weimarer Republik wurde 1919 ___."
+    _hint: "La République de Weimar fut fondée en 1919."
+    _choices:
+    - "gegründen"
+    - "gründet"
+    - "gegründet"
+    _correctIndex: 2
+    _explanation: "Passif au prétérit : wurde + participe II (gründen → gegründet)."
+  - _prompt: "Bevor wir den Text lesen, ___ die Vokabeln."
+    _hint: "Avant de lire le texte, nous apprenons le vocabulaire."
+    _choices:
+    - "wir lernen"
+    - "wir lernten"
+    - "lernen wir"
+    _correctIndex: 2
+    _explanation: "Après une subordonnée en tête, la principale commence par le verbe (verbe en 2e position)."
+  - _prompt: "Was bedeutet „die Wende“ (1989/90)?"
+    _hint: "Un mot clé du programme d'histoire."
+    _choices:
+    - "la fin de la Seconde Guerre mondiale"
+    - "le tournant de 1989-1990 (chute du Mur, réunification)"
+    - "un virage sur la route"
+    _correctIndex: 1
+    _explanation: "„Die Wende“ désigne le tournant politique de 1989-1990 en RDA, jusqu'à la réunification."
+  - _prompt: "„Der Zusammenbruch“ heißt auf Französisch…"
+    _hint: "Pense à zusammen (ensemble) + brechen (casser)."
+    _choices:
+    - "l'effondrement"
+    - "la reconstruction"
+    - "la réunion"
+    _correctIndex: 0
+    _explanation: "der Zusammenbruch = l'effondrement (zusammenbrechen = s'effondrer)."
+  - _prompt: "Die Stasi war der Geheimdienst ___ DDR."
+    _hint: "La Stasi était le service secret de la RDA."
+    _choices:
+    - "der"
+    - "des"
+    - "die"
+    _correctIndex: 0
+    _explanation: "Génitif féminin : der (die DDR → der DDR)."
+  - _prompt: "Gestern ___ wir ein Gedicht von Heine gelesen."
+    _hint: "Hier, nous avons lu un poème de Heine."
+    _choices:
+    - "sind"
+    - "hatten"
+    - "haben"
+    _correctIndex: 2
+    _explanation: "lesen forme son parfait avec haben : wir haben gelesen."
+  - _prompt: "Im Jahr 1933 ___ Hitler Reichskanzler."
+    _hint: "En 1933, Hitler devint chancelier du Reich."
+    _choices:
+    - "wurde"
+    - "worden"
+    - "wird"
+    _correctIndex: 0
+    _explanation: "werden au prétérit : wurde (« devint »)."
+  - _prompt: "Wir fahren ___ Weimar, um das Goethe-Haus zu besuchen."
+    _hint: "Nous allons à Weimar pour visiter la maison de Goethe."
+    _choices:
+    - "zu"
+    - "in"
+    - "nach"
+    _correctIndex: 2
+    _explanation: "Vers une ville ou un pays sans article : nach."
+  - _prompt: "Je mehr man liest, ___ besser versteht man."
+    _hint: "Plus on lit, mieux on comprend."
+    _choices:
+    - "wie"
+    - "als"
+    - "desto"
+    _correctIndex: 2
+    _explanation: "je + comparatif…, desto + comparatif = plus…, plus…"
+  - _prompt: "Sie hat keine Lust, heute Abend ___."
+    _hint: "Elle n'a pas envie de sortir ce soir."
+    _choices:
+    - "ausgehen"
+    - "auszugehen"
+    - "zu ausgehen"
+    _correctIndex: 1
+    _explanation: "Verbe à particule séparable + zu : le zu se glisse entre la particule et le verbe (auszugehen)."
+  - _prompt: "Seit wann ___ du Deutsch?"
+    _hint: "Depuis quand apprends-tu l'allemand ?"
+    _choices:
+    - "lerntest"
+    - "hast gelernt"
+    - "lernst"
+    _correctIndex: 2
+    _explanation: "seit + présent pour une action qui dure encore (en français aussi : depuis quand apprends-tu)."
+  - _prompt: "Das Buch, ___ Ende mich überrascht hat, ist von Christa Wolf."
+    _hint: "Le livre dont la fin m'a surpris est de Christa Wolf."
+    _choices:
+    - "deren"
+    - "dessen"
+    - "dem"
+    _correctIndex: 1
+    _explanation: "« dont » + nom = génitif : dessen pour un antécédent masculin ou neutre (das Buch)."

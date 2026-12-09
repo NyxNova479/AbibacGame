@@ -61,6 +61,21 @@ namespace AbibacGame.Core
         [Tooltip("Créneaux de cours de la semaine. Leurs profs doivent être dans la liste ci-dessus.")]
         [SerializeField] private TimetableDefinition _timetable;
 
+        [Header("Objectifs (étape 7) : atteints, ils débloquent des actions et des événements")]
+        [SerializeField] private List<GoalDefinition> _goals = new List<GoalDefinition>();
+
+        [Header("Lassitude (exercice 13) : une action répétée rapporte moins")]
+        [Tooltip("Efficacité perdue à chaque utilisation d'une même action (0.2 = −20 %).")]
+        [Min(0f)] [SerializeField] private float _fatiguePenaltyPerUse = 0.2f;
+        [Tooltip("Efficacité minimale, même très lassée.")]
+        [Range(0f, 1f)] [SerializeField] private float _fatigueMinEfficiency = 0.4f;
+        [Tooltip("Points de lassitude récupérés par une action laissée de côté pendant une semaine.")]
+        [Min(0f)] [SerializeField] private float _fatigueRecoveryPerWeek = 1f;
+
+        [Header("Mini-exercice d'allemand (étape 7)")]
+        [Tooltip("Bonus d'efficacité des cours de la semaine après une bonne réponse (0.15 = +15 %).")]
+        [Range(0f, 1f)] [SerializeField] private float _quizBonus = 0.15f;
+
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
@@ -68,6 +83,10 @@ namespace AbibacGame.Core
         private readonly List<StudyPlan> _plans = new List<StudyPlan>();
         private readonly List<StudentHistory> _histories = new List<StudentHistory>();
         private readonly List<TeacherDefinition> _validTeachers = new List<TeacherDefinition>();
+        private readonly List<GoalDefinition> _validGoals = new List<GoalDefinition>();
+        private readonly Dictionary<GoalDefinition, GoalTracker> _goalTrackers = new Dictionary<GoalDefinition, GoalTracker>();
+        private readonly Dictionary<TeacherDefinition, List<TeacherActionDefinition>> _unlockedActions =
+            new Dictionary<TeacherDefinition, List<TeacherActionDefinition>>();
         private readonly List<string> _slotLabels = new List<string>();
         private readonly TeacherActionRule _teacherActionRule = new TeacherActionRule();
         private readonly List<bool> _hasLeft = new List<bool>();
@@ -93,6 +112,9 @@ namespace AbibacGame.Core
         /// </summary>
         public WeekTimetable<TeacherActionDefinition> Timetable { get; private set; }
 
+        /// <summary>Lassitude de chaque action (exercice 13) : lue par l'agenda pour afficher l'efficacité.</summary>
+        public ActionFatigue<TeacherActionDefinition> Fatigue { get; private set; }
+
         public IReadOnlyList<StudentWeekReport> LastReports { get; private set; } = Array.Empty<StudentWeekReport>();
 
         /// <summary>
@@ -101,6 +123,30 @@ namespace AbibacGame.Core
         /// de trimestre (versée juste après, au changement de trimestre).
         /// </summary>
         public WeekSummary LastSummary { get; private set; }
+
+        /// <summary>Vrai si le mini-exercice d'allemand a été réussi cette semaine : les cours seront plus efficaces.</summary>
+        public bool QuizBonusActive { get; private set; }
+
+        /// <summary>Bonus d'efficacité donné par une bonne réponse (0.15 = +15 %).</summary>
+        public float QuizBonus => _quizBonus;
+
+        /// <summary>Le mini-exercice est réussi : les cours de la semaine en cours auront le bonus. Une fois par semaine.</summary>
+        public void GrantQuizBonus()
+        {
+            if (QuizBonusActive || IsGameOver)
+            {
+                return;
+            }
+
+            QuizBonusActive = true;
+            PlanningChanged?.Invoke();
+        }
+
+        /// <summary>Objectifs de la partie (étape 7), dans l'ordre de l'Inspector.</summary>
+        public IReadOnlyList<GoalDefinition> Goals => _validGoals;
+
+        /// <summary>Un objectif vient d'être atteint : ses actions sont débloquées.</summary>
+        public event Action<GoalDefinition> GoalReached;
 
         /// <summary>Une semaine vient d'être simulée (avant l'avance du calendrier).</summary>
         public event Action<IReadOnlyList<StudentWeekReport>> WeekSimulated;
@@ -147,7 +193,17 @@ namespace AbibacGame.Core
                 _validTeachers.Add(teacher);
             }
 
+            foreach (GoalDefinition goal in _goals)
+            {
+                if (goal != null && !_goalTrackers.ContainsKey(goal))
+                {
+                    _validGoals.Add(goal);
+                    _goalTrackers.Add(goal, new GoalTracker(goal.Threshold, goal.WeeksRequired));
+                }
+            }
+
             Timetable = CreateTimetable();
+            Fatigue = new ActionFatigue<TeacherActionDefinition>(_fatiguePenaltyPerUse, _fatigueMinEfficiency, _fatigueRecoveryPerWeek);
 
             foreach (StudentDefinition definition in _students)
             {
@@ -192,9 +248,127 @@ namespace AbibacGame.Core
 
             PayRunningCosts();
             CheckDropouts();
+            RecordGoals();
             LastSummary = new WeekSummary(ReportsOfRemainingStudents(), eurosBefore, Budget.Euros, lessonsPlayed, lessonsSkipped);
             WeekSimulated?.Invoke(LastReports);
             Clock.AdvanceWeek(); // peut déclencher TermEnded / CycleEnded, donc l'évaluation de fin
+        }
+
+        /// <summary>Actions disponibles pour ce prof : les siennes, plus celles débloquées par les objectifs.</summary>
+        public IReadOnlyList<TeacherActionDefinition> ActionsOf(TeacherDefinition teacher)
+        {
+            if (!_unlockedActions.TryGetValue(teacher, out List<TeacherActionDefinition> unlocked))
+            {
+                return teacher.Actions;
+            }
+
+            var all = new List<TeacherActionDefinition>(teacher.Actions);
+            all.AddRange(unlocked);
+            return all;
+        }
+
+        public bool IsGoalReached(GoalDefinition goal) => goal == null || (_goalTrackers.TryGetValue(goal, out GoalTracker tracker) && tracker.IsReached);
+
+        /// <summary>Suivi de l'objectif (série de semaines, avancement), ou null s'il n'est pas dans la liste.</summary>
+        public GoalTracker GoalProgress(GoalDefinition goal) => goal != null && _goalTrackers.TryGetValue(goal, out GoalTracker tracker) ? tracker : null;
+
+        /// <summary>Valeur actuelle de la mesure d'un objectif, sur les élèves encore dans la section.</summary>
+        public float MetricValue(GoalMetric metric)
+        {
+            if (metric == GoalMetric.Budget)
+            {
+                return Budget.Euros;
+            }
+
+            float sum = 0f;
+            int count = 0;
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (_hasLeft[i])
+                {
+                    continue;
+                }
+
+                StudentState student = _studentStates[i];
+                sum += metric switch
+                {
+                    GoalMetric.AverageMotivation => student.Motivation,
+                    GoalMetric.AverageCompetence => student.Competence,
+                    GoalMetric.AverageBelonging => student.Belonging,
+                    GoalMetric.AverageGermanLevel => student.GermanLevel,
+                    GoalMetric.AverageHistoryLevel => student.HistoryLevel,
+                    _ => 0f,
+                };
+                count++;
+            }
+
+            return count > 0 ? sum / count : 0f;
+        }
+
+        /// <summary>
+        /// Applique le choix d'un événement de vie : paie (ou encaisse) ses euros, puis applique son effet
+        /// à un élève (studentIndex ≥ 0) ou à toute la classe (-1). Faux, sans rien changer, si on ne peut pas payer.
+        /// </summary>
+        public bool ApplyEventChoice(LifeEventChoice choice, int studentIndex)
+        {
+            if (choice == null) throw new ArgumentNullException(nameof(choice));
+            if (choice.EuroCost > 0 && !Budget.TrySpend(choice.EuroCost))
+            {
+                return false;
+            }
+
+            if (choice.EuroCost < 0)
+            {
+                Budget.Add(-choice.EuroCost);
+            }
+
+            TeacherActionEffect effect = choice.CreateEffect();
+            for (int i = 0; i < _studentStates.Count; i++)
+            {
+                if (_hasLeft[i] || (studentIndex >= 0 && i != studentIndex))
+                {
+                    continue;
+                }
+
+                _teacherActionRule.ApplyToStudent(_studentStates[i], effect, 1f);
+            }
+
+            PlanningChanged?.Invoke(); // le budget a pu changer : l'agenda recalcule ce qui est payable
+            return true;
+        }
+
+        // Chaque semaine, chaque objectif note la valeur de sa mesure ; s'il vient d'être atteint,
+        // ses actions rejoignent la liste de leur prof.
+        private void RecordGoals()
+        {
+            foreach (GoalDefinition goal in _validGoals)
+            {
+                if (!_goalTrackers[goal].Record(MetricValue(goal.Metric)))
+                {
+                    continue;
+                }
+
+                foreach (UnlockedAction unlock in goal.UnlockedActions)
+                {
+                    if (unlock.Teacher == null || unlock.Action == null)
+                    {
+                        continue;
+                    }
+
+                    if (!_unlockedActions.TryGetValue(unlock.Teacher, out List<TeacherActionDefinition> list))
+                    {
+                        list = new List<TeacherActionDefinition>();
+                        _unlockedActions.Add(unlock.Teacher, list);
+                    }
+
+                    if (!list.Contains(unlock.Action))
+                    {
+                        list.Add(unlock.Action);
+                    }
+                }
+
+                GoalReached?.Invoke(goal);
+            }
         }
 
         /// <summary>Libellé du créneau (« Lundi »…).</summary>
@@ -216,7 +390,7 @@ namespace AbibacGame.Core
             }
 
             bool belongsToTeacher = false;
-            foreach (TeacherActionDefinition known in SlotTeacher(slot).Actions)
+            foreach (TeacherActionDefinition known in ActionsOf(SlotTeacher(slot)))
             {
                 belongsToTeacher |= known == action;
             }
@@ -291,15 +465,13 @@ namespace AbibacGame.Core
         public bool IsAtRisk(int studentIndex) => _histories[studentIndex].IsAtRisk(_atRiskThreshold, _atRiskWeeks);
 
         // Joue les créneaux de la semaine dans l'ordre : ceux qui passent (énergie, budget) sont payés, et leur
-        // effet s'applique à chaque élève présent (classe entière, efficacité 1 pour l'instant : le mini-exercice
-        // d'allemand et la relation prof-élève la feront varier). Les besoins changent AVANT la simulation, donc
+        // effet s'applique à chaque élève présent (classe entière), multiplié par l'efficacité de lassitude (exercice 13). Les besoins changent AVANT la simulation, donc
         // la motivation réagit dès cette semaine. Renvoie les plans de travail de la semaine, et compte les cours
         // joués et sautés (faute d'énergie ou d'argent) pour le bilan.
         private List<StudyPlan> PlayTimetable(out int lessonsPlayed, out int lessonsSkipped)
         {
             lessonsPlayed = 0;
             lessonsSkipped = 0;
-            const float efficiency = 1f;
             bool[] affordable = PreviewAffordability();
             var weekPlans = new List<StudyPlan>(_plans);
 
@@ -320,6 +492,13 @@ namespace AbibacGame.Core
                 lessonsPlayed++;
                 Budget.TrySpend(action.EuroCost); // passe forcément : l'aperçu l'a vérifié dans le même ordre
                 TeacherActionEffect effect = action.CreateEffect();
+                // Lassitude : la 2e utilisation d'une même action (cette semaine ou la précédente) rapporte moins.
+                float efficiency = Fatigue.Use(action);
+                if (QuizBonusActive)
+                {
+                    efficiency *= 1f + _quizBonus; // mini-exercice d'allemand réussi cette semaine
+                }
+
                 for (int i = 0; i < _studentStates.Count; i++)
                 {
                     if (_hasLeft[i])
@@ -332,6 +511,8 @@ namespace AbibacGame.Core
                 }
             }
 
+            Fatigue.EndWeek(); // les actions laissées de côté cette semaine récupèrent
+            QuizBonusActive = false; // le bonus ne vaut que pour une semaine
             return weekPlans;
         }
 

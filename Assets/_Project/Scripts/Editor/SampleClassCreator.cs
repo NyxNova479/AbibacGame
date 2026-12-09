@@ -65,6 +65,7 @@ namespace AbibacGame.Editor
                 AssignClassroomSprites(gameLoop.gameObject);
                 AssignBarkLibrary(gameLoop.gameObject);
                 AssignGameHud(gameLoop.gameObject);
+                AssignLifeEvents(gameLoop.gameObject);
             }
 
             string assignMessage = gameLoop != null
@@ -98,6 +99,7 @@ namespace AbibacGame.Editor
             SetList(FindOrThrow(serialized, "_teachers"), LoadTeachers());
             FindOrThrow(serialized, "_timetable").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<TimetableDefinition>(DataFolder + "/Timetables/EmploiDuTemps.asset");
+            SetList(FindOrThrow(serialized, "_goals"), LoadAll<GoalDefinition>(DataFolder + "/Goals"));
 
             serialized.ApplyModifiedProperties(); // avec Undo : Ctrl+Z annule le branchement
         }
@@ -178,6 +180,54 @@ namespace AbibacGame.Editor
             FindOrThrow(serialized, "_style").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.StyleSheet>(UiFolder + "/GameHud.uss");
             serialized.ApplyModifiedProperties();
+        }
+
+        // Étape 7 : ajoute LifeEventPanel et GermanQuizPanel à côté du GameHud s'ils manquent, et leur donne leurs données.
+        private static void AssignLifeEvents(GameObject target)
+        {
+            if (target.GetComponent<AbibacGame.UI.GameHud>() == null)
+            {
+                return;
+            }
+
+            var panel = target.GetComponent<AbibacGame.UI.LifeEventPanel>();
+            if (panel == null)
+            {
+                panel = Undo.AddComponent<AbibacGame.UI.LifeEventPanel>(target);
+            }
+
+            var serialized = new SerializedObject(panel);
+            SetList(FindOrThrow(serialized, "_events"), LoadAll<LifeEventDefinition>(DataFolder + "/Events"));
+            serialized.ApplyModifiedProperties();
+
+            // Mini-exercice d'allemand : même principe, avec la banque de questions de Data/Quiz.
+            var quiz = target.GetComponent<AbibacGame.UI.GermanQuizPanel>();
+            if (quiz == null)
+            {
+                quiz = Undo.AddComponent<AbibacGame.UI.GermanQuizPanel>(target);
+            }
+
+            var quizSerialized = new SerializedObject(quiz);
+            FindOrThrow(quizSerialized, "_quiz").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GermanQuizDefinition>(DataFolder + "/Quiz/QuestionsAllemand.asset");
+            quizSerialized.ApplyModifiedProperties();
+        }
+
+        // Tous les assets d'un type dans un dossier (vide si le dossier n'existe pas).
+        private static List<T> LoadAll<T>(string folder) where T : Object
+        {
+            var assets = new List<T>();
+            if (!AssetDatabase.IsValidFolder(folder))
+            {
+                return assets;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { folder }))
+            {
+                assets.Add(AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
+            return assets;
         }
 
         private static Sprite LoadSprite(string name) =>

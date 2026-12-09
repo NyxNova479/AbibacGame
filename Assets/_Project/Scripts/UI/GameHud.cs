@@ -36,6 +36,7 @@ namespace AbibacGame.UI
         private readonly List<VisualElement> _slotRows = new List<VisualElement>();
         private readonly List<List<Button>> _slotButtons = new List<List<Button>>();
         private readonly List<Label> _slotWarnings = new List<Label>();
+        private readonly List<(Label Cost, TeacherActionDefinition Action)> _costLabels = new List<(Label, TeacherActionDefinition)>();
         private readonly List<Label> _teacherLines = new List<Label>();
 
         private GameLoop _gameLoop;
@@ -50,6 +51,12 @@ namespace AbibacGame.UI
         private int _highlightedSlot = -1;
         private VisualElement _root;
         private VisualElement _roomArea;
+        private VisualElement _days;
+        private VisualElement _goalList;
+        private Label _toast;
+        private float _toastTimeLeft;
+        private readonly List<(GoalDefinition Goal, Label Text, VisualElement Fill, VisualElement Row)> _goalRows =
+            new List<(GoalDefinition, Label, VisualElement, VisualElement)>();
         private Label _banner;
         private float _bannerTimeLeft;
         private float _shownEuros;
@@ -142,8 +149,13 @@ namespace AbibacGame.UI
             ApplySpeed();
 
             _shownEuros = _lastEuros = _gameLoop.Budget.Euros;
-            BuildAgenda(root.Q<VisualElement>("days"));
+            _days = root.Q<VisualElement>("days");
+            BuildAgenda(_days);
             BuildTeachers(root.Q<VisualElement>("teacher-list"));
+            _goalList = root.Q<VisualElement>("goal-list");
+            _toast = root.Q<Label>("toast");
+            BuildGoals();
+            _gameLoop.GoalReached += HandleGoalReached;
 
             _gameLoop.PlanningChanged += Refresh;
             _gameLoop.WeekSimulated += HandleWeekSimulated;
@@ -168,6 +180,7 @@ namespace AbibacGame.UI
             _gameLoop.PlanningChanged -= Refresh;
             _gameLoop.WeekSimulated -= HandleWeekSimulated;
             _gameLoop.GameEnded -= HandleGameEnded;
+            _gameLoop.GoalReached -= HandleGoalReached;
             if (_lessons != null)
             {
                 _lessons.PlaybackChanged -= Refresh;
@@ -198,7 +211,118 @@ namespace AbibacGame.UI
             UpdateHighlightedSlot();
             UpdateBudget();
             UpdateBanner();
+            UpdateToast();
         }
+
+        /// <summary>Message court en haut de la salle (objectif atteint, événement…), quelques secondes.</summary>
+        public void ShowToast(string text, float seconds = 5f)
+        {
+            if (_toast == null)
+            {
+                return;
+            }
+
+            _toast.text = text;
+            _toast.style.display = DisplayStyle.Flex;
+            _toast.style.opacity = 1f;
+            _toastTimeLeft = seconds;
+        }
+
+        private void UpdateToast()
+        {
+            if (_toastTimeLeft <= 0f)
+            {
+                return;
+            }
+
+            _toastTimeLeft -= Time.deltaTime;
+            _toast.style.opacity = Mathf.Clamp01(_toastTimeLeft / 0.5f);
+            if (_toastTimeLeft <= 0f)
+            {
+                _toast.style.display = DisplayStyle.None;
+            }
+        }
+
+        // Objectif atteint : l'agenda est reconstruit avec la nouvelle action, et on le fête.
+        private void HandleGoalReached(GoalDefinition goal)
+        {
+            BuildAgenda(_days);
+            var unlocked = new List<string>();
+            foreach (UnlockedAction unlock in goal.UnlockedActions)
+            {
+                if (unlock.Action != null)
+                {
+                    unlocked.Add(unlock.Action.DisplayName);
+                }
+            }
+
+            ShowToast(unlocked.Count > 0
+                ? $"Objectif atteint : {goal.Title} ! Débloqué : {string.Join(", ", unlocked)}"
+                : $"Objectif atteint : {goal.Title} !", 6f);
+            Refresh();
+        }
+
+        // Une ligne par objectif : titre, puis « Motivation moyenne 58 / 65 · 1 / 3 sem. » et une barre.
+        private void BuildGoals()
+        {
+            if (_goalList == null)
+            {
+                return;
+            }
+
+            _goalList.Clear();
+            _goalRows.Clear();
+            foreach (GoalDefinition goal in _gameLoop.Goals)
+            {
+                var row = new VisualElement { tooltip = goal.Description };
+                row.AddToClassList("goal");
+                var title = new Label(goal.Title);
+                title.AddToClassList("goal-title");
+                var text = new Label();
+                text.AddToClassList("goal-text");
+                var bar = new VisualElement();
+                bar.AddToClassList("goal-bar");
+                var fill = new VisualElement();
+                fill.AddToClassList("goal-fill");
+                bar.Add(fill);
+                row.Add(title);
+                row.Add(text);
+                row.Add(bar);
+                _goalList.Add(row);
+                _goalRows.Add((goal, text, fill, row));
+            }
+        }
+
+        private void RefreshGoals()
+        {
+            foreach ((GoalDefinition goal, Label text, VisualElement fill, VisualElement row) in _goalRows)
+            {
+                GoalTracker tracker = _gameLoop.GoalProgress(goal);
+                if (tracker == null)
+                {
+                    continue;
+                }
+
+                float value = _gameLoop.MetricValue(goal.Metric);
+                string unit = goal.Metric == GoalMetric.Budget ? " €" : "";
+                text.text = tracker.IsReached
+                    ? "Atteint !"
+                    : $"{MetricName(goal.Metric)} {value:0.#}{unit} / {goal.Threshold:0.#}{unit} · {tracker.Streak} / {goal.WeeksRequired} sem.";
+                fill.style.width = Length.Percent(tracker.Progress * 100f);
+                row.EnableInClassList("reached", tracker.IsReached);
+            }
+        }
+
+        private static string MetricName(GoalMetric metric) => metric switch
+        {
+            GoalMetric.AverageMotivation => "Motivation moy.",
+            GoalMetric.AverageCompetence => "Compétence moy.",
+            GoalMetric.AverageBelonging => "Appartenance moy.",
+            GoalMetric.AverageGermanLevel => "Allemand moy.",
+            GoalMetric.AverageHistoryLevel => "Histoire moy.",
+            GoalMetric.Budget => "Budget",
+            _ => metric.ToString(),
+        };
 
         private void UpdateHighlightedSlot()
         {
@@ -367,6 +491,14 @@ namespace AbibacGame.UI
         // une carte par cours, un bouton par action du prof (nom, puis coût en dessous).
         private void BuildAgenda(VisualElement container)
         {
+            // Reconstruit de zéro (appelé aussi quand un objectif débloque une action).
+            container.Clear();
+            _slotRows.Clear();
+            _slotButtons.Clear();
+            _slotWarnings.Clear();
+            _costLabels.Clear();
+            _highlightedSlot = -1;
+
             WeekTimetable<TeacherActionDefinition> timetable = _gameLoop.Timetable;
             VisualElement day = null;
             string dayLabel = null;
@@ -396,7 +528,7 @@ namespace AbibacGame.UI
 
                 var buttons = new List<Button>();
                 int slotIndex = slot; // copie locale : chaque lambda doit garder SON créneau
-                foreach (TeacherActionDefinition action in teacher.Actions)
+                foreach (TeacherActionDefinition action in _gameLoop.ActionsOf(teacher)) // + actions débloquées
                 {
                     if (action == null)
                     {
@@ -413,6 +545,7 @@ namespace AbibacGame.UI
                     actionName.AddToClassList("action-name");
                     var cost = new Label($"{action.EnergyCost} énergie · {action.EuroCost} €");
                     cost.AddToClassList("action-cost");
+                    _costLabels.Add((cost, action));
                     button.Add(actionName);
                     button.Add(cost);
                     buttons.Add(button);
@@ -498,6 +631,17 @@ namespace AbibacGame.UI
                 _slotWarnings[slot].style.display = chosen != null && !affordable[slot] ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
+            // Coût et lassitude de chaque action : « 3 énergie · 20 € · efficacité 60 % » quand elle s'use.
+            foreach ((Label cost, TeacherActionDefinition action) in _costLabels)
+            {
+                float efficiency = _gameLoop.Fatigue.EfficiencyOf(action);
+                bool tired = efficiency < 0.999f;
+                cost.text = tired
+                    ? $"{action.EnergyCost} énergie · {action.EuroCost} € · efficacité {Mathf.RoundToInt(efficiency * 100f)} %"
+                    : $"{action.EnergyCost} énergie · {action.EuroCost} €";
+                cost.EnableInClassList("tired", tired);
+            }
+
             for (int t = 0; t < _teacherLines.Count; t++)
             {
                 TeacherDefinition teacher = _gameLoop.Teachers[t];
@@ -505,7 +649,9 @@ namespace AbibacGame.UI
                     $"{teacher.DisplayName}\nénergie {_gameLoop.RemainingEnergy(t)} / {teacher.EnergyPerWeek}";
             }
 
-            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)";
+            RefreshGoals();
+            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)"
+                             + (_gameLoop.QuizBonusActive ? $" · bonus allemand +{_gameLoop.QuizBonus * 100f:0} %" : "");
         }
 
         private static PanelSettings CreatePanelSettings()

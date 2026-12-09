@@ -7,6 +7,7 @@
             <ui:Label name="date" class="top-text" />
             <ui:Label name="budget" class="top-text" />
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="quiz" text="Quiz d'allemand" tooltip="Une question par semaine : bonne réponse = cours plus efficaces cette semaine." />
             <ui:Button name="speed" text="Vitesse 1×" tooltip="Accélère les cours à l'écran (la simulation ne change pas)." />
             <ui:Button name="next-week" text="Semaine suivante ▶" class="primary" />
             <ui:Button name="next-term" text="Trimestre ▶▶" />
@@ -26,12 +27,19 @@
                     <ui:Label text="Profs" class="card-title" />
                     <ui:VisualElement name="teacher-list" class="teacher-list" />
                 </ui:VisualElement>
+                <!-- Objectifs : les atteindre débloque de nouvelles actions (GameLoop.Goals). -->
+                <ui:VisualElement class="card goals">
+                    <ui:Label text="Objectifs" class="card-title" />
+                    <ui:VisualElement name="goal-list" class="goal-list" />
+                </ui:VisualElement>
                 <ui:Label text="Survole un élève ou un prof pour voir sa fiche · F1 : détails · Échap : pause" class="footer-hint" />
             </ui:VisualElement>
             <!-- À droite, la salle : la caméra la cadre dans cette zone (voir ClassroomView). -->
             <ui:VisualElement name="room-area" class="room-area" picking-mode="Ignore">
                 <!-- Bandeau de bilan de semaine (exercice 11), affiché quelques secondes après « Semaine suivante ». -->
                 <ui:Label name="week-banner" class="banner" picking-mode="Ignore" />
+                <!-- Message court : objectif atteint, nouvelle action débloquée… -->
+                <ui:Label name="toast" class="banner toast" picking-mode="Ignore" />
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ab0368e841247deab4c5746130d79e9, type: 3}
+  m_Name: SectionSoudee
+  m_EditorClassIdentifier: 
+  _title: "Section soudée"
+  _description: "Appartenance moyenne d'au moins 65 pendant 3 semaines d'affilée. Débloque le voyage à Berlin (Mme Piou)."
+  _metric: 2
+  _threshold: 65
+  _weeksRequired: 3
+  _unlockedActions:
+  - _teacher: {fileID: 11400000, guid: d8d04121d8e8419280ecb97d8c1bce79, type: 2}
+    _action: {fileID: 11400000, guid: 875d071a9f0c44a2abe1435bce18cd0b, type: 2}

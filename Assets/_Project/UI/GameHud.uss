@@ -244,9 +244,16 @@
 
 .action-cost {
     font-size: 14px;
+    white-space: normal;
     -unity-text-align: middle-center;
     color: #F5ECD7;
     opacity: 0.85;
+}
+
+/* Action lassée : le coût passe en orange clair pour attirer l'œil. */
+.action-cost.tired {
+    color: #FFC27A;
+    opacity: 1;
 }
 
 /* Bulles de dialogue : ancrées par le bas au milieu (translate), au-dessus de la tête qui parle. */
@@ -410,4 +417,144 @@
     font-size: 16px;
     -unity-text-align: middle-right;
     color: #222034;
+}
+
+/* Objectifs : une ligne par objectif, côte à côte, avec une barre de progression. */
+.goals {
+    margin-top: 14px;
+}
+
+.goal-list {
+    flex-direction: row;
+}
+
+.goal {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin-right: 8px;
+    padding: 6px;
+    background-color: rgba(139, 94, 60, 0.15);
+    border-radius: 6px;
+}
+
+.goal.reached {
+    background-color: rgba(82, 130, 90, 0.3);
+}
+
+.goal-title {
+    font-size: 17px;
+    -unity-font-style: bold;
+    white-space: normal;
+    color: #222034;
+}
+
+.goal-text {
+    font-size: 14px;
+    white-space: normal;
+    color: #55506A;
+}
+
+.goal-bar {
+    height: 10px;
+    margin-top: 4px;
+    background-color: rgba(34, 32, 52, 0.15);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.goal-fill {
+    height: 100%;
+    background-color: #52825A;
+    border-radius: 4px;
+}
+
+/* Toast : sous le bandeau de bilan, en vert pour les bonnes nouvelles. */
+.toast {
+    margin-top: 8px;
+    white-space: normal;
+    max-width: 90%;
+    -unity-text-align: middle-center;
+    background-color: rgba(82, 130, 90, 0.95);
+}
+
+/* Événement de vie (LifeEventPanel.cs) : carte centrée sur un voile, comme les menus. */
+.event-overlay {
+    display: flex;
+}
+
+.event-card {
+    width: 680px;
+}
+
+.event-kicker {
+    font-size: 16px;
+    -unity-font-style: italic;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+.event-text {
+    margin-bottom: 16px;
+    font-size: 21px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.event-effects {
+    margin-bottom: 12px;
+    font-size: 17px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #52825A;
+}
+
+.unity-button.event-choice {
+    margin: 5px 0;
+    padding: 8px;
+    font-size: 20px;
+    white-space: normal;
+}
+
+/* Mini-exercice d'allemand (GermanQuizPanel.cs). */
+.quiz-prompt {
+    margin: 8px 0;
+    font-size: 28px;
+    -unity-font-style: bold;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.quiz-hint-label {
+    margin-bottom: 14px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+/* Traduction cachée : elle apparaît au survol de « Indice ». */
+.quiz-hint {
+    display: none;
+    font-size: 17px;
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+.quiz-hint-label:hover .quiz-hint {
+    display: flex;
+}
+
+.unity-button.quiz-choice.correct {
+    background-color: #52825A;
+}
+
+.unity-button.quiz-choice.wrong {
+    background-color: #B23E3E;
+}
+
+.unity-button.quiz-done {
+    background-color: #52825A;
 }
