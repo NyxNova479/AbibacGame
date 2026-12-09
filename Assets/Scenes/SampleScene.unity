@@ -357,6 +357,8 @@ GameObject:
   - component: {fileID: 1231116940}
   - component: {fileID: 1231116939}
   - component: {fileID: 1231116941}
+  - component: {fileID: 1231116943}
+  - component: {fileID: 1231116942}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -411,12 +413,24 @@ MonoBehaviour:
   _personSize: {x: 0.9, y: 0.9}
   _cameraMargin: 0.4
   _wallThickness: 0.3
+  _corridorExtent: 12
   _camera: {fileID: 0}
   _studentSprite: {fileID: 21300000, guid: 3cf06f8baa3cbb64e8a168215deb035e, type: 3}
+  _studentSprites:
+  - {fileID: 21300000, guid: 8fc3bcc77f5bbf84ab247b68044e8355, type: 3}
+  - {fileID: 21300000, guid: 44c71e6dfeec64944b44921de0d6c936, type: 3}
+  - {fileID: 21300000, guid: ba524353d87d8b8449f48a0b7e10316f, type: 3}
+  - {fileID: 21300000, guid: 5326c36b21b5e9b438cef4be178c3207, type: 3}
   _deskSprite: {fileID: 21300000, guid: b7c3745b5ec517d42b06761451cbb8a6, type: 3}
   _teacherDeskSprite: {fileID: 21300000, guid: bb7951cd1b2030a4688ba73c65f76a10, type: 3}
   _boardSprite: {fileID: 21300000, guid: 89369da15e5033c41b3e134a54b98c86, type: 3}
   _doorSprite: {fileID: 21300000, guid: 22b0573348f76fd4681903f67011c491, type: 3}
+  _wallSprite: {fileID: 21300000, guid: 00c7ba789563239468287c1d484952d8, type: 3}
+  _corridorSprite: {fileID: 21300000, guid: cebc0c415db1ce944ba8e7afbb697c31, type: 3}
+  _windowSprite: {fileID: 21300000, guid: 8ad29ac8c969a16478085789598f2d35, type: 3}
+  _clockSprite: {fileID: 21300000, guid: efe0f4d542598dd42aa6b9304fa3c4c4, type: 3}
+  _plantSprite: {fileID: 21300000, guid: ff172944c939cc8458706f945f777387, type: 3}
+  _lockerSprite: {fileID: 21300000, guid: 8df099f992ffcef41b54f35c86dae026, type: 3}
   _historyRoom:
     _floor: {fileID: 21300000, guid: e2301742e8c4596428ec64816a8a05f5, type: 3}
     _poster: {fileID: 21300000, guid: 7da44cc002ff4f344aeea7627ece5b32, type: 3}
@@ -560,6 +574,10 @@ MonoBehaviour:
   _bannerDuration: 4
   _budgetFloatDuration: 1.4
   _minCountSpeed: 60
+  _speeds:
+  - 1
+  - 2
+  - 3
 --- !u!114 &1231116941
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -576,6 +594,34 @@ MonoBehaviour:
   _duration: 1.8
   _risePixels: 50
   _headOffset: 0.6
+--- !u!114 &1231116942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 810d81a26d3caff498047e640c50d83a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _showTitleOnStart: 1
+--- !u!114 &1231116943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a78a911db1413cb4d8cfef28e7d3b7c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _pickRadius: 0.6
+  _trendWeeks: 4
+  _cursorOffset: {x: 20, y: 20}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
