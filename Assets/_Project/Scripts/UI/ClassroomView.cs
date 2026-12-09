@@ -216,6 +216,7 @@ namespace AbibacGame.UI
 
             SpriteRenderer body = CreateSprite("Body", Vector2.zero, _personSize, sprite, fallbackColor, PersonOrder);
             body.transform.SetParent(root, false);
+            body.gameObject.AddComponent<CharacterAnimator>(); // respiration à l'arrêt, dandinement en marche
             return body;
         }
 

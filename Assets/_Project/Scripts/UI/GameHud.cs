@@ -120,6 +120,9 @@ namespace AbibacGame.UI
             // Police explicite : sans thème, le panneau n'en a pas.
             root.style.unityFontDefinition = FontDefinition.FromFont(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
             root.pickingMode = PickingMode.Ignore; // les clics hors des cartes passent à la scène
+            // Le conteneur créé à partir de l'UXML prend par défaut la hauteur de son CONTENU, pas celle de l'écran :
+            // le voile des menus et la zone de la salle s'arrêtaient sous la carte « Profs ». On l'étire sur tout l'écran.
+            root.StretchToParentSize();
 
             _root = root;
             WorldLayer = root.Q<VisualElement>("world");
@@ -196,7 +199,7 @@ namespace AbibacGame.UI
         private void UpdateRoomViewport()
         {
             Rect area = _roomArea.worldBound;
-            Rect panel = _root.worldBound;
+            Rect panel = _root.panel.visualTree.worldBound; // tout le panneau (= tout l'écran)
             if (panel.width <= 0f || panel.height <= 0f || area.width <= 0f || area.height <= 0f)
             {
                 return;
