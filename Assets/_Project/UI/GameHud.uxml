@@ -1,33 +1,56 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <!-- Interface de jeu (UI Toolkit). Les lignes de l'emploi du temps et des profs sont créées par GameHud.cs. -->
-    <!-- « world » : calque des bulles de dialogue, sous les cartes (premier enfant = dessiné en premier). -->
+    <!-- Interface de jeu (UI Toolkit). Les jours, cours et profs sont créés par GameHud.cs. -->
+    <!-- « world » : calque des bulles et nombres flottants, sous les cartes (premier enfant = dessiné en premier). -->
     <ui:VisualElement name="world" class="world" picking-mode="Ignore" />
     <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
         <ui:VisualElement class="top-bar">
             <ui:Label name="date" class="top-text" />
             <ui:Label name="budget" class="top-text" />
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="speed" text="Vitesse 1×" tooltip="Accélère les cours à l'écran (la simulation ne change pas)." />
             <ui:Button name="next-week" text="Semaine suivante ▶" class="primary" />
             <ui:Button name="next-term" text="Trimestre ▶▶" />
         </ui:VisualElement>
         <ui:VisualElement class="body" picking-mode="Ignore">
-            <!-- Zone laissée libre pour la salle : la caméra cadre la salle dedans (voir ClassroomView). -->
+            <!-- À gauche, le cœur du jeu : l'agenda de la semaine, puis les profs. -->
+            <ui:VisualElement class="side" picking-mode="Ignore">
+                <ui:VisualElement class="card agenda">
+                    <ui:VisualElement class="card-header">
+                        <ui:Label text="Emploi du temps de la semaine" class="card-title" />
+                        <ui:VisualElement class="spacer" picking-mode="Ignore" />
+                        <ui:Label name="week-cost" class="hint" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="days" class="days" />
+                </ui:VisualElement>
+                <ui:VisualElement class="card teachers">
+                    <ui:Label text="Profs" class="card-title" />
+                    <ui:VisualElement name="teacher-list" class="teacher-list" />
+                </ui:VisualElement>
+                <ui:Label text="Survole un élève ou un prof pour voir sa fiche · F1 : détails · Échap : pause" class="footer-hint" />
+            </ui:VisualElement>
+            <!-- À droite, la salle : la caméra la cadre dans cette zone (voir ClassroomView). -->
             <ui:VisualElement name="room-area" class="room-area" picking-mode="Ignore">
                 <!-- Bandeau de bilan de semaine (exercice 11), affiché quelques secondes après « Semaine suivante ». -->
                 <ui:Label name="week-banner" class="banner" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement class="side" picking-mode="Ignore">
-                <ui:VisualElement class="card timetable">
-                    <ui:Label text="Emploi du temps" class="card-title" />
-                    <ui:VisualElement name="slots" />
-                    <ui:Label name="week-cost" class="hint" />
-                </ui:VisualElement>
-                <ui:VisualElement class="card teachers">
-                    <ui:Label text="Profs" class="card-title" />
-                    <ui:VisualElement name="teacher-list" />
-                    <ui:Label text="F1 : détails des élèves" class="hint" />
-                </ui:VisualElement>
-            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <!-- Menus (GameMenus.cs) : derniers enfants = dessinés par-dessus tout, et ils bloquent les clics dessous. -->
+    <ui:VisualElement name="pause-menu" class="overlay">
+        <ui:VisualElement class="menu-card">
+            <ui:Label text="Pause" class="menu-title" />
+            <ui:Button name="resume" text="Reprendre" class="primary menu-button" />
+            <ui:Button name="restart" text="Recommencer" class="menu-button" />
+            <ui:Button name="to-title" text="Menu principal" class="menu-button" />
+            <ui:Button name="quit" text="Quitter" class="menu-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="title-screen" class="overlay title-screen">
+        <ui:VisualElement class="menu-card">
+            <ui:Label text="Abibac" class="game-title" />
+            <ui:Label text="Aide les profs à mener la classe jusqu'à l'Abitur… et à en garder de bons souvenirs." class="game-subtitle" />
+            <ui:Button name="play" text="Jouer" class="primary menu-button" />
+            <ui:Button name="title-quit" text="Quitter" class="menu-button" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

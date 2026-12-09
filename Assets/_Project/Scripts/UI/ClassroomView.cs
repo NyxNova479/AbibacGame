@@ -7,7 +7,7 @@ namespace AbibacGame.UI
 {
     /// <summary>
     /// Vue top-down de la salle de classe : sol, tableau, affiche, porte, bureau du prof, une table par place,
-    /// et un élève par place, teinté selon sa motivation (MotivationPalette), avec un marqueur rouge s'il décroche.
+    /// et un élève par place (variante de sprite), avec une pastille de motivation (MotivationPalette) et un marqueur rouge s'il décroche.
     /// Le tableau est en haut, la rangée 0 juste en dessous, la porte à gauche.
     ///
     /// Séparation vue / simulation : cette classe ne fait que LIRE le GameLoop et se redessine à chaque semaine.
@@ -25,6 +25,8 @@ namespace AbibacGame.UI
     public sealed class ClassroomView : MonoBehaviour
     {
         // Ordre d'affichage : le sol tout au fond, les personnes et marqueurs devant.
+        public const int CorridorOrder = -3;
+        public const int CorridorFurnitureOrder = -2;
         public const int WallOrder = -1;
         public const int FloorOrder = 0;
         public const int FurnitureOrder = 1;
@@ -46,16 +48,28 @@ namespace AbibacGame.UI
         [Tooltip("Marge autour de la salle quand la caméra la cadre.")]
         [Min(0f)] [SerializeField] private float _cameraMargin = 0.4f;
         [Tooltip("Épaisseur des murs autour de la salle.")]
-        [Min(0f)] [SerializeField] private float _wallThickness = 0.3f;
+        [Min(0f)] [SerializeField] private float _wallThickness = 0.5f;
+        [Tooltip("Taille du couloir dessiné autour de la salle (au-delà, la couleur de fond de la caméra).")]
+        [Min(0f)] [SerializeField] private float _corridorExtent = 12f;
         [Tooltip("Caméra à cadrer. Vide : Camera.main.")]
         [SerializeField] private Camera _camera;
 
         [Header("Sprites (vides = carrés de couleur)")]
+        [Tooltip("Sprite d'élève de secours (blanc), si la liste de variantes est vide.")]
         [SerializeField] private Sprite _studentSprite;
+        [Tooltip("Variantes d'élèves (cheveux, pull) : l'élève n° i prend la variante i modulo le nombre de variantes.")]
+        [SerializeField] private Sprite[] _studentSprites;
         [SerializeField] private Sprite _deskSprite;
         [SerializeField] private Sprite _teacherDeskSprite;
         [SerializeField] private Sprite _boardSprite;
         [SerializeField] private Sprite _doorSprite;
+        [Header("Décor d'école (vides = pas dessinés, sauf les murs)")]
+        [SerializeField] private Sprite _wallSprite;
+        [SerializeField] private Sprite _corridorSprite;
+        [SerializeField] private Sprite _windowSprite;
+        [SerializeField] private Sprite _clockSprite;
+        [SerializeField] private Sprite _plantSprite;
+        [SerializeField] private Sprite _lockerSprite;
         [SerializeField] private RoomTheme _historyRoom = new RoomTheme(new Color(0.86f, 0.80f, 0.68f));
         [SerializeField] private RoomTheme _literatureRoom = new RoomTheme(new Color(0.77f, 0.82f, 0.87f));
 
@@ -72,7 +86,7 @@ namespace AbibacGame.UI
         [SerializeField] private Color _atRiskMarkerColor = Color.red;
 
         private readonly List<Transform> _studentRoots = new List<Transform>();
-        private readonly List<SpriteRenderer> _studentBodies = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> _motivationDots = new List<SpriteRenderer>();
         private readonly List<GameObject> _atRiskMarkers = new List<GameObject>();
         private readonly List<bool> _present = new List<bool>();
         private readonly List<Vector2> _patrolWaypoints = new List<Vector2>();
@@ -232,7 +246,9 @@ namespace AbibacGame.UI
                     continue;
                 }
 
-                _studentBodies[i].color = MotivationPalette.Evaluate(
+                // La motivation n'est plus la couleur de tout l'élève (on ne voyait plus son sprite) :
+                // une petite pastille à ses pieds. Le détail est dans la fiche au survol.
+                _motivationDots[i].color = MotivationPalette.Evaluate(
                     students[i].Motivation, _lowMotivation, _midMotivation, _highMotivation);
                 _atRiskMarkers[i].SetActive(_gameLoop.IsAtRisk(i));
             }
@@ -251,8 +267,7 @@ namespace AbibacGame.UI
             float right = roomCenter.x + roomSize.x / 2f;
             float frontY = DeskPosition(new Seat(0, 0)).y + _seatSpacing; // ligne du bureau du prof
 
-            // Murs : un rectangle sombre un peu plus grand que la salle, derrière le sol.
-            CreateSprite("Walls", roomCenter, roomSize + Vector2.one * (2f * _wallThickness), null, _wallColor, WallOrder);
+            BuildSchoolDecor(roomCenter, roomSize);
 
             // Sol en mode Tiled : la tuile 16 px se répète sur toute la salle (sprite importé en FullRect).
             _floor = CreateSprite("Floor", roomCenter, Vector2.one, null, Color.white, FloorOrder);
@@ -310,24 +325,100 @@ namespace AbibacGame.UI
                 if (!TryGetSeatPosition(i, out Vector2 position))
                 {
                     _studentRoots.Add(null);
-                    _studentBodies.Add(null);
+                    _motivationDots.Add(null);
                     _atRiskMarkers.Add(null);
                     _present.Add(false);
                     continue;
                 }
 
-                SpriteRenderer body = CreatePerson(students[i].Name, _studentSprite, Color.white, out Transform root);
+                CreatePerson(students[i].Name, StudentSprite(i), Color.white, out Transform root);
                 root.localPosition = position;
 
                 SpriteRenderer marker = CreateSprite("AtRisk", new Vector2(0f, _personSize.y * 0.65f),
                     new Vector2(0.15f, 0.15f), null, _atRiskMarkerColor, MarkerOrder);
                 marker.transform.SetParent(root, false);
 
+                SpriteRenderer dot = CreateSprite("Motivation", new Vector2(_personSize.x * 0.38f, -_personSize.y * 0.38f),
+                    new Vector2(0.2f, 0.2f), null, Color.white, MarkerOrder);
+                dot.transform.SetParent(root, false);
+
                 _studentRoots.Add(root);
-                _studentBodies.Add(body);
+                _motivationDots.Add(dot);
                 _atRiskMarkers.Add(marker.gameObject);
                 _present.Add(true);
             }
+        }
+
+        // Le décor d'école : couloir en lino avec des casiers, murs de briques, fenêtres sur le mur de droite,
+        // horloge au-dessus du tableau, plante dans un coin. Tout est derrière ou à côté des tables :
+        // rien ne gêne les élèves ni la ronde du prof.
+        private void BuildSchoolDecor(Vector2 roomCenter, Vector2 roomSize)
+        {
+            float top = roomCenter.y + roomSize.y / 2f;
+            float bottom = roomCenter.y - roomSize.y / 2f;
+            float left = roomCenter.x - roomSize.x / 2f;
+            float right = roomCenter.x + roomSize.x / 2f;
+
+            if (_corridorSprite != null)
+            {
+                SpriteRenderer corridor = CreateSprite("Corridor", roomCenter, Vector2.one, _corridorSprite, Color.white, CorridorOrder);
+                corridor.transform.localScale = Vector3.one; // en mode Tiled, c'est size qui compte, pas l'échelle
+                corridor.drawMode = SpriteDrawMode.Tiled;
+                corridor.size = roomSize + Vector2.one * (2f * _corridorExtent);
+            }
+
+            // Casiers alignés dans le couloir, contre le mur du haut.
+            if (_lockerSprite != null)
+            {
+                float lockerY = top + _wallThickness + 0.6f;
+                for (float x = left + 0.5f; x <= right - 0.4f; x += 1.05f)
+                {
+                    CreateSprite("Locker", new Vector2(x, lockerY), new Vector2(1f, 1f), _lockerSprite, Color.white, CorridorFurnitureOrder);
+                }
+            }
+
+            // Murs : un rectangle un peu plus grand que la salle, derrière le sol (briques en mode Tiled).
+            Vector2 wallSize = roomSize + Vector2.one * (2f * _wallThickness);
+            SpriteRenderer walls = CreateSprite("Walls", roomCenter, wallSize, _wallSprite, _wallColor, WallOrder);
+            if (_wallSprite != null)
+            {
+                walls.transform.localScale = Vector3.one;
+                walls.drawMode = SpriteDrawMode.Tiled;
+                walls.size = wallSize;
+            }
+
+            // Fenêtres dans l'épaisseur du mur de droite, régulièrement espacées.
+            if (_windowSprite != null && _wallThickness > 0f)
+            {
+                float windowX = right + _wallThickness / 2f;
+                for (float y = top - 1.2f; y >= bottom + 0.8f; y -= 2.2f)
+                {
+                    CreateSprite("Window", new Vector2(windowX, y), new Vector2(_wallThickness, 1.4f), _windowSprite, Color.white, FurnitureOrder);
+                }
+            }
+
+            if (_clockSprite != null)
+            {
+                CreateSprite("Clock", new Vector2(roomCenter.x, top + _wallThickness / 2f), new Vector2(0.7f, 0.7f),
+                    _clockSprite, Color.white, FurnitureOrder);
+            }
+
+            if (_plantSprite != null)
+            {
+                CreateSprite("Plant", new Vector2(left + 0.45f, bottom + 0.5f), new Vector2(0.8f, 0.8f),
+                    _plantSprite, Color.white, FurnitureOrder);
+            }
+        }
+
+        private Sprite StudentSprite(int studentIndex)
+        {
+            if (_studentSprites == null || _studentSprites.Length == 0)
+            {
+                return _studentSprite;
+            }
+
+            Sprite variant = _studentSprites[studentIndex % _studentSprites.Length];
+            return variant != null ? variant : _studentSprite;
         }
 
         /// <summary>Centre de la table : colonnes de gauche à droite, rangées du haut (tableau) vers le bas.</summary>

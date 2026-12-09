@@ -45,6 +45,12 @@ namespace AbibacGame.Editor
             { 'p', new Color32(240, 232, 210, 255) }, // papier
             { 'm', new Color32(110, 150, 200, 255) }, // mer sur la carte
             { 'o', new Color32(200, 120, 60, 255) }, // orange
+            { 'a', new Color32(170, 210, 235, 255) }, // vitre
+            { 'A', new Color32(130, 180, 215, 255) }, // vitre ombrée
+            { 'q', new Color32(172, 166, 150, 255) }, // lino clair
+            { 'Q', new Color32(150, 144, 130, 255) }, // lino sombre
+            { 'x', new Color32(150, 92, 78, 255) }, // brique
+            { 'X', new Color32(110, 70, 62, 255) }, // joint de brique
         };
 
         private static readonly Dictionary<string, string[]> Sprites = new Dictionary<string, string[]>
@@ -68,6 +74,94 @@ namespace AbibacGame.Editor
                     "..kwlwwwwwwlwk..",
                     "..kkkwwwwwwkkk..",
                     "....kllkkllk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 1 : cheveux bruns, pull orange.
+            {
+                "Student1", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kbbbbbbk....",
+                    "...kbbssssbbk...",
+                    "...kbskssksbk...",
+                    "...kbssssssbk...",
+                    "...kbsssSssbk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kooooook....",
+                    "...kooooooook...",
+                    "..ksoooooooosk..",
+                    "..ksoooooooosk..",
+                    "..kkkooooookkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 2 : cheveux blonds, pull bleu.
+            {
+                "Student2", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kyyyyyyk....",
+                    "...kyyssssyyk...",
+                    "...kyskssksyk...",
+                    "...kyssssssyk...",
+                    "...kysssSssyk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kuuuuuuk....",
+                    "...kuuuuuuuuk...",
+                    "..ksuuuuuuuusk..",
+                    "..ksuuuuuuuusk..",
+                    "..kkkuuuuuukkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 3 : cheveux foncés, pull vert.
+            {
+                "Student3", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kDDDDDDk....",
+                    "...kDDssssDDk...",
+                    "...kDskssksDk...",
+                    "...kDssssssDk...",
+                    "...kDsssSssDk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kvvvvvvk....",
+                    "...kvvvvvvvvk...",
+                    "..ksvvvvvvvvsk..",
+                    "..ksvvvvvvvvsk..",
+                    "..kkkvvvvvvkkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 4 : cheveux roux, pull rouge.
+            {
+                "Student4", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kooooook....",
+                    "...koossssook...",
+                    "...koskssksok...",
+                    "...kossssssok...",
+                    "...kosssSssok...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....krrrrrrk....",
+                    "...krrrrrrrrk...",
+                    "..ksrrrrrrrrsk..",
+                    "..ksrrrrrrrrsk..",
+                    "..kkkrrrrrrkkk..",
+                    "....knnkknnk....",
                     "....kkk..kkk....",
                 }
             },
@@ -327,6 +421,138 @@ namespace AbibacGame.Editor
                     "kDeeeeeeeeeeeeDk",
                     "kDDDDDDDDDDDDDDk",
                     "kkkkkkkkkkkkkkkk",
+                }
+            },
+            // Fenêtre (vitre à deux battants), posée sur les murs de côté.
+            {
+                "Window", new[]
+                {
+                    "kkkkkkkkkkkkkkkk",
+                    "kppppppppppppppk",
+                    "kpaaaaaapaaaaapk",
+                    "kpawaaaapawaaapk",
+                    "kpaawaaapaawaapk",
+                    "kpaaawaapaaawapk",
+                    "kpaaaaaapaaaaapk",
+                    "kppppppppppppppk",
+                    "kpaaaaaapaaaaapk",
+                    "kpawaaaapawaaapk",
+                    "kpaawaaapaawaapk",
+                    "kpaaawaapaaawapk",
+                    "kpAAAAAApAAAAApk",
+                    "kppppppppppppppk",
+                    "kkkkkkkkkkkkkkkk",
+                    "................",
+                }
+            },
+            // Horloge, au-dessus du tableau.
+            {
+                "Clock", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "...kkwwwwwwkk...",
+                    "..kwwwwwkwwwwk..",
+                    "..kwwwwwkwwwwk..",
+                    ".kwwwwwwkwwwwwk.",
+                    ".kwkwwwwkwwwwkk.",
+                    ".kwwwwwwkkkkwwk.",
+                    ".kwwwwwwwwwwwwk.",
+                    ".kwwwwwwwwwwwwk.",
+                    "..kwwwwwwwwwwk..",
+                    "..kwwwwwkwwwwk..",
+                    "...kkwwwwwwkk...",
+                    ".....kkkkkk.....",
+                    "................",
+                    "................",
+                }
+            },
+            // Plante verte en pot, dans un coin de la salle.
+            {
+                "Plant", new[]
+                {
+                    "......kk..kk....",
+                    ".....kvvkkvvk...",
+                    "..kk.kvcvvcvk...",
+                    ".kvvkkvvcvvk.kk.",
+                    ".kvccvvvcvvkkvvk",
+                    "..kvvcvvcvvvccvk",
+                    "...kkvvvcvcvvvk.",
+                    ".kkvvcvvccvvkk..",
+                    "kvvvvvcvcvvvvk..",
+                    ".kkkvvvcvcvkkk..",
+                    "....kkkkkkkk....",
+                    "....kooooooook..",
+                    ".....koooooook..",
+                    ".....koooooook..",
+                    "......kooooook..",
+                    "......kkkkkkkk..",
+                }
+            },
+            // Casiers du couloir (deux portes).
+            {
+                "Locker", new[]
+                {
+                    "kkkkkkkkkkkkkkkk",
+                    "kuuuuuukkuuuuuuk",
+                    "kukkkkukkukkkkuk",
+                    "kuuuuuukkuuuuuuk",
+                    "kukkkkukkukkkkuk",
+                    "kuuuuuukkuuuuuuk",
+                    "kuuuuuukkuuuuuuk",
+                    "kuuuulukkuuuuluk",
+                    "kuuuulukkuuuuluk",
+                    "kuuuuuukkuuuuuuk",
+                    "kuuuuuukkuuuuuuk",
+                    "kuuuuuukkuuuuuuk",
+                    "knnnnnnkknnnnnnk",
+                    "kkkkkkkkkkkkkkkk",
+                    ".kk..........kk.",
+                    "................",
+                }
+            },
+            // Sol du couloir : lino en damier (tuile répétée).
+            {
+                "CorridorFloor", new[]
+                {
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "qqqqqqqqQQQQQQQQ",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                    "QQQQQQQQqqqqqqqq",
+                }
+            },
+            // Murs : briques (tuile répétée).
+            {
+                "WallTile", new[]
+                {
+                    "xxxxxxxXxxxxxxxX",
+                    "xxxxxxxXxxxxxxxX",
+                    "xxxxxxxXxxxxxxxX",
+                    "XXXXXXXXXXXXXXXX",
+                    "xxxXxxxxxxxXxxxx",
+                    "xxxXxxxxxxxXxxxx",
+                    "xxxXxxxxxxxXxxxx",
+                    "XXXXXXXXXXXXXXXX",
+                    "xxxxxxxXxxxxxxxX",
+                    "xxxxxxxXxxxxxxxX",
+                    "xxxxxxxXxxxxxxxX",
+                    "XXXXXXXXXXXXXXXX",
+                    "xxxXxxxxxxxXxxxx",
+                    "xxxXxxxxxxxXxxxx",
+                    "xxxXxxxxxxxXxxxx",
+                    "XXXXXXXXXXXXXXXX",
                 }
             },
         };

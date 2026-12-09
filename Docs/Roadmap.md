@@ -35,7 +35,8 @@ Règles :
 | 6 | Actions des profs et budget en cascade (défaite si le budget tombe à 0) | Modèle de données, coûts, UI de planning | Squelette + plomberie | Fait |
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | Fait : **proto jouable** |
 | 6c | Vie de classe : sprites provisoires, profs affichés qui font cours et circulent, élèves qui entrent, changement de salle histoire ↔ littérature | Machine à états, interpolation le long d'un trajet, séparation logique / affichage | Squelette + plomberie | Fait (exercices 8, 9, 10) |
-| 6d | Lisibilité et feedback : salle cadrée dans l'écran, bulles en UI Toolkit, bilan de semaine, nombres flottants, budget animé | Agréger des données, formater pour le joueur, « game feel » | Squelette + plomberie | En cours (exercice 11) |
+| 6d | Lisibilité et feedback : salle cadrée dans l'écran, bulles en UI Toolkit, bilan de semaine, nombres flottants, budget animé | Agréger des données, formater pour le joueur, « game feel » | Squelette + plomberie | Fait (exercice 11) |
+| 6e | UI lisible (agenda à gauche, classe à droite), fiches au survol, vitesse, menu principal et pause, décor d'école | Géométrie simple (point le plus proche), états d'écran, `Time.timeScale` | Squelette + plomberie | En cours (exercice 12) |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -61,7 +62,7 @@ Bloqué plus de 20 minutes ? Demande un indice plutôt que la solution.
 2. *GameObject > Create Empty*, renomme-le `GameLoop`.
 3. *Add Component* : `GameLoop`, puis `SimulationDebugPanel` (caché par défaut, touche F1 en jeu).
 4. Ajoute d'abord les composants de l'étape 5, puis, objet `GameLoop` sélectionné, menu *Abibac > Créer la classe d'exemple* : les 6 élèves (`Data/Students`), les 3 profs (`Data/Teachers`) et l'emploi du temps (`Data/Timetables`) sont branchés sur le `GameLoop`, l'UXML/USS sur le `GameHud`, et les sprites d'`Art/Sprites` sur la `ClassroomView` et les profs. Les sprites provisoires se créent avec le menu *Abibac > Générer les sprites provisoires*, à lancer avant.
-5. *Add Component* : `ClassroomView` (vue top-down de la salle), `GameHud` (interface UI Toolkit : barre du haut, emploi du temps, profs), `GameOverPanel` (écran de fin), `LessonDirector` (cours animés), `BarkDirector` (bulles) et `FeedbackDirector` (nombres flottants, après l'exercice 11).
+5. *Add Component* : `ClassroomView` (vue top-down de la salle), `GameHud` (interface UI Toolkit : barre du haut, emploi du temps, profs), `GameOverPanel` (écran de fin), `LessonDirector` (cours animés), `BarkDirector` (bulles), `FeedbackDirector` (nombres flottants) et `GameMenus` (écran titre, pause sur Échap).
 6. Play. Dans l'emploi du temps à droite, choisis une action pour chaque créneau (re-clic pour l'enlever), puis « Semaine suivante » (ou « Trimestre »). Un créneau qu'on ne peut pas payer est signalé en orange et sera sauté.
 7. La partie se termine par une défaite (budget à 0 ou plus d'un tiers de décrochés, jugés en fin de trimestre) ou, après la Terminale, par l'Abitur. Un élève sous le seuil de motivation 3 semaines déclenche l'alerte, 6 semaines et il quitte la section.
 8. En Play mode, change un réglage du `GameLoop` dans l'Inspector : l'effet se voit dès la semaine suivante.
@@ -144,3 +145,12 @@ Retour de Mathis : le jeu manque de feedback (argent dépensé, élèves qui gag
 Rappel : un test rouge, on corrige le **code**, jamais le test. Si un test te semble faux, dis-le-moi plutôt.
 
 Filtre le Test Runner sur la catégorie `Exercice11`. Branche `exercice-11`, puis PR.
+
+## Exercice 12 : le personnage sous la souris
+
+Retour de Mathis : voir la fiche d'un élève ou d'un prof (motivation, niveaux…) en passant la souris dessus.
+
+- **12, `HoverPicker`** (`UI/`) : parmi des positions, trouver la plus proche du curseur dans un rayon donné. Une boucle `for`, deux variables locales, et l'astuce des distances au carré. Tests `HoverPickerTests`.
+- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 12) : la fiche qui suit la souris.
+
+Filtre le Test Runner sur la catégorie `Exercice12`. Branche `exercice-12`, puis PR.
