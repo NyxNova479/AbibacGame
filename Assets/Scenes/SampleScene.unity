@@ -356,6 +356,7 @@ GameObject:
   - component: {fileID: 1231116938}
   - component: {fileID: 1231116940}
   - component: {fileID: 1231116939}
+  - component: {fileID: 1231116941}
   m_Layer: 0
   m_Name: GameLoop
   m_TagString: Untagged
@@ -409,6 +410,7 @@ MonoBehaviour:
   _deskSize: {x: 1, y: 1}
   _personSize: {x: 0.9, y: 0.9}
   _cameraMargin: 0.4
+  _wallThickness: 0.3
   _camera: {fileID: 0}
   _studentSprite: {fileID: 21300000, guid: 3cf06f8baa3cbb64e8a168215deb035e, type: 3}
   _deskSprite: {fileID: 21300000, guid: b7c3745b5ec517d42b06761451cbb8a6, type: 3}
@@ -423,6 +425,8 @@ MonoBehaviour:
     _floor: {fileID: 21300000, guid: 7d60762dbd251cf4b85c3332111ad4a6, type: 3}
     _poster: {fileID: 21300000, guid: db68383c93eb1f44eac096c43bc47fd3, type: 3}
     _fallbackFloorColor: {r: 0.77, g: 0.82, b: 0.87, a: 1}
+  _corridorColor: {r: 0.36, g: 0.33, b: 0.42, a: 1}
+  _wallColor: {r: 0.13, g: 0.13, b: 0.2, a: 1}
   _deskColor: {r: 0.55, g: 0.38, b: 0.24, a: 1}
   _boardColor: {r: 0.18, g: 0.32, b: 0.24, a: 1}
   _teacherDeskColor: {r: 0.42, g: 0.27, b: 0.16, a: 1}
@@ -537,7 +541,7 @@ MonoBehaviour:
   _bubbleDuration: 3.5
   _teacherChance: 0.35
   _noRepeatWindow: 3
-  _bubbleMaxWidth: 220
+  _headOffset: 0.6
 --- !u!114 &1231116940
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -553,6 +557,25 @@ MonoBehaviour:
   _layout: {fileID: 9197481963319205126, guid: dc84adc829481d34b819326d36b3d518, type: 3}
   _style: {fileID: 7433441132597879392, guid: 61bd3c545838b474199e570df727017e, type: 3}
   _panelSettings: {fileID: 0}
+  _bannerDuration: 4
+  _budgetFloatDuration: 1.4
+  _minCountSpeed: 60
+--- !u!114 &1231116941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231116929}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd4391f833cf524f98eded68f2eddef, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _minDelta: 0.5
+  _duration: 1.8
+  _risePixels: 50
+  _headOffset: 0.6
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
