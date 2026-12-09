@@ -16,7 +16,7 @@
             <ui:VisualElement class="side" picking-mode="Ignore">
                 <ui:VisualElement class="card agenda">
                     <ui:VisualElement class="card-header">
-                        <ui:Label text="Emploi du temps de la semaine" class="card-title" />
+                        <ui:Label text="Emploi du temps" class="card-title" />
                         <ui:VisualElement class="spacer" picking-mode="Ignore" />
                         <ui:Label name="week-cost" class="hint" />
                     </ui:VisualElement>

@@ -87,11 +87,6 @@
     color: #F08A8A;
 }
 
-.side {
-    width: 460px;
-    margin-left: 12px;
-}
-
 .card {
     padding: 14px;
     background-color: rgba(245, 236, 215, 0.96);
