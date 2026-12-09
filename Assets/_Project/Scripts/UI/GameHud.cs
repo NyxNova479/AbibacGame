@@ -650,7 +650,8 @@ namespace AbibacGame.UI
             }
 
             RefreshGoals();
-            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)";
+            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)"
+                             + (_gameLoop.QuizBonusActive ? $" · bonus allemand +{_gameLoop.QuizBonus * 100f:0} %" : "");
         }
 
         private static PanelSettings CreatePanelSettings()

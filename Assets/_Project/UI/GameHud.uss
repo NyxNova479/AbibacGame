@@ -515,3 +515,46 @@
     font-size: 20px;
     white-space: normal;
 }
+
+/* Mini-exercice d'allemand (GermanQuizPanel.cs). */
+.quiz-prompt {
+    margin: 8px 0;
+    font-size: 28px;
+    -unity-font-style: bold;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #222034;
+}
+
+.quiz-hint-label {
+    margin-bottom: 14px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+/* Traduction cachée : elle apparaît au survol de « Indice ». */
+.quiz-hint {
+    display: none;
+    font-size: 17px;
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: #55506A;
+}
+
+.quiz-hint-label:hover .quiz-hint {
+    display: flex;
+}
+
+.unity-button.quiz-choice.correct {
+    background-color: #52825A;
+}
+
+.unity-button.quiz-choice.wrong {
+    background-color: #B23E3E;
+}
+
+.unity-button.quiz-done {
+    background-color: #52825A;
+}

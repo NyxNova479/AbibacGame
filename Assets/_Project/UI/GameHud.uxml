@@ -7,6 +7,7 @@
             <ui:Label name="date" class="top-text" />
             <ui:Label name="budget" class="top-text" />
             <ui:VisualElement class="spacer" picking-mode="Ignore" />
+            <ui:Button name="quiz" text="Quiz d'allemand" tooltip="Une question par semaine : bonne réponse = cours plus efficaces cette semaine." />
             <ui:Button name="speed" text="Vitesse 1×" tooltip="Accélère les cours à l'écran (la simulation ne change pas)." />
             <ui:Button name="next-week" text="Semaine suivante ▶" class="primary" />
             <ui:Button name="next-term" text="Trimestre ▶▶" />

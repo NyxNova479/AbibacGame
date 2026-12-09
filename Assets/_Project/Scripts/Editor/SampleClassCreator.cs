@@ -182,7 +182,7 @@ namespace AbibacGame.Editor
             serialized.ApplyModifiedProperties();
         }
 
-        // Étape 7 : ajoute le LifeEventPanel à côté du GameHud s'il manque, et lui donne les événements de Data/Events.
+        // Étape 7 : ajoute LifeEventPanel et GermanQuizPanel à côté du GameHud s'ils manquent, et leur donne leurs données.
         private static void AssignLifeEvents(GameObject target)
         {
             if (target.GetComponent<AbibacGame.UI.GameHud>() == null)
@@ -199,6 +199,18 @@ namespace AbibacGame.Editor
             var serialized = new SerializedObject(panel);
             SetList(FindOrThrow(serialized, "_events"), LoadAll<LifeEventDefinition>(DataFolder + "/Events"));
             serialized.ApplyModifiedProperties();
+
+            // Mini-exercice d'allemand : même principe, avec la banque de questions de Data/Quiz.
+            var quiz = target.GetComponent<AbibacGame.UI.GermanQuizPanel>();
+            if (quiz == null)
+            {
+                quiz = Undo.AddComponent<AbibacGame.UI.GermanQuizPanel>(target);
+            }
+
+            var quizSerialized = new SerializedObject(quiz);
+            FindOrThrow(quizSerialized, "_quiz").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<GermanQuizDefinition>(DataFolder + "/Quiz/QuestionsAllemand.asset");
+            quizSerialized.ApplyModifiedProperties();
         }
 
         // Tous les assets d'un type dans un dossier (vide si le dossier n'existe pas).

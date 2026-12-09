@@ -72,6 +72,10 @@ namespace AbibacGame.Core
         [Tooltip("Points de lassitude récupérés par une action laissée de côté pendant une semaine.")]
         [Min(0f)] [SerializeField] private float _fatigueRecoveryPerWeek = 1f;
 
+        [Header("Mini-exercice d'allemand (étape 7)")]
+        [Tooltip("Bonus d'efficacité des cours de la semaine après une bonne réponse (0.15 = +15 %).")]
+        [Range(0f, 1f)] [SerializeField] private float _quizBonus = 0.15f;
+
         [Header("Élèves (menu Abibac > Créer la classe d'exemple)")]
         [SerializeField] private List<StudentDefinition> _students = new List<StudentDefinition>();
 
@@ -119,6 +123,24 @@ namespace AbibacGame.Core
         /// de trimestre (versée juste après, au changement de trimestre).
         /// </summary>
         public WeekSummary LastSummary { get; private set; }
+
+        /// <summary>Vrai si le mini-exercice d'allemand a été réussi cette semaine : les cours seront plus efficaces.</summary>
+        public bool QuizBonusActive { get; private set; }
+
+        /// <summary>Bonus d'efficacité donné par une bonne réponse (0.15 = +15 %).</summary>
+        public float QuizBonus => _quizBonus;
+
+        /// <summary>Le mini-exercice est réussi : les cours de la semaine en cours auront le bonus. Une fois par semaine.</summary>
+        public void GrantQuizBonus()
+        {
+            if (QuizBonusActive || IsGameOver)
+            {
+                return;
+            }
+
+            QuizBonusActive = true;
+            PlanningChanged?.Invoke();
+        }
 
         /// <summary>Objectifs de la partie (étape 7), dans l'ordre de l'Inspector.</summary>
         public IReadOnlyList<GoalDefinition> Goals => _validGoals;
@@ -472,6 +494,11 @@ namespace AbibacGame.Core
                 TeacherActionEffect effect = action.CreateEffect();
                 // Lassitude : la 2e utilisation d'une même action (cette semaine ou la précédente) rapporte moins.
                 float efficiency = Fatigue.Use(action);
+                if (QuizBonusActive)
+                {
+                    efficiency *= 1f + _quizBonus; // mini-exercice d'allemand réussi cette semaine
+                }
+
                 for (int i = 0; i < _studentStates.Count; i++)
                 {
                     if (_hasLeft[i])
@@ -485,6 +512,7 @@ namespace AbibacGame.Core
             }
 
             Fatigue.EndWeek(); // les actions laissées de côté cette semaine récupèrent
+            QuizBonusActive = false; // le bonus ne vaut que pour une semaine
             return weekPlans;
         }
 

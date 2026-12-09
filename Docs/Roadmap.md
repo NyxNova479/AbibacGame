@@ -38,7 +38,7 @@ Règles :
 | 6d | Lisibilité et feedback : salle cadrée dans l'écran, bulles en UI Toolkit, bilan de semaine, nombres flottants, budget animé | Agréger des données, formater pour le joueur, « game feel » | Squelette + plomberie | Fait (exercice 11) |
 | 6e | UI lisible (agenda à gauche, classe à droite), fiches au survol, vitesse, menu principal et pause, décor d'école | Géométrie simple (point le plus proche), états d'écran, `Time.timeScale` | Squelette + plomberie | Fait (exercice 12) |
 | 6f | Cours puis bilan, lassitude des actions (varier son plan) | Dictionnaire, état qui évolue de semaine en semaine | Squelette + plomberie | Fait (exercice 13) |
-| 7 | Événements de vie avec choix, objectifs qui débloquent actions et événements (idée de Mathis), mini-exercice d'allemand | Données d'événements, tirage pondéré, séries de semaines | Fais-le (Claude) | En cours (événements et objectifs faits) |
+| 7 | Événements de vie avec choix, objectifs qui débloquent actions et événements (idée de Mathis), mini-exercice d'allemand | Données d'événements, tirage pondéré, séries de semaines | Fais-le (Claude) | Fait |
 
 ## Exercice 1 : `EffectiveWorkRule`
 
