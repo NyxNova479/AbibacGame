@@ -74,6 +74,15 @@ namespace AbibacGame.Tests.EditMode
         }
 
         [Test]
+        public void FartherPointAfterCloserOne_IsNotPicked()
+        {
+            // Régression : en grandes distances, comparer des d² à un « rayon » devenu d² choisissait le plus loin.
+            var points = new List<Vector2> { new Vector2(2f, 0f), new Vector2(3f, 0f) };
+
+            Assert.That(HoverPicker.FindClosest(points, Vector2.zero, 5f), Is.EqualTo(0));
+        }
+
+        [Test]
         public void InvalidArguments_Throw()
         {
             Assert.Throws<ArgumentNullException>(() => HoverPicker.FindClosest(null, Vector2.zero, 1f));

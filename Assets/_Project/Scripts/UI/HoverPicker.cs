@@ -28,24 +28,25 @@ namespace AbibacGame.UI
     {
         public static int FindClosest(IReadOnlyList<Vector2> points, Vector2 cursor, float radius)
         {
-
-            int closestIndex = -1;
-            float squaredRadius = (radius * radius);
-
             if (points == null) throw new ArgumentNullException(nameof(points));
             if (radius < 0f) throw new ArgumentOutOfRangeException(nameof(radius));
+
+            int closestIndex = -1;
+            // Tout en distances AU CARRÉ : on part du rayon au carré, puis on garde le d² du meilleur point.
+            float bestDistanceSquared = radius * radius;
             for (int i = 0; i < points.Count; i++)
             {
-
-                Vector2 point = points[i];
-                float distanceSquared = (point - cursor).sqrMagnitude;
-                if (distanceSquared <= squaredRadius)
+                float distanceSquared = (points[i] - cursor).sqrMagnitude;
+                // Premier point dans le rayon : « <= » (le bord compte). Ensuite : « < » strict, pour que
+                // le premier de la liste gagne en cas d'égalité.
+                bool better = closestIndex < 0 ? distanceSquared <= bestDistanceSquared : distanceSquared < bestDistanceSquared;
+                if (better)
                 {
                     closestIndex = i;
-                    squaredRadius = distanceSquared;
-
+                    bestDistanceSquared = distanceSquared;
                 }
             }
+
             return closestIndex;
         }
     }
