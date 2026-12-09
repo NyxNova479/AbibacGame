@@ -7,7 +7,7 @@ namespace AbibacGame.UI
 {
     /// <summary>
     /// Vue top-down de la salle de classe : sol, tableau, affiche, porte, bureau du prof, une table par place,
-    /// et un élève par place, teinté selon sa motivation (MotivationPalette), avec un marqueur rouge s'il décroche.
+    /// et un élève par place (variante de sprite), avec une pastille de motivation (MotivationPalette) et un marqueur rouge s'il décroche.
     /// Le tableau est en haut, la rangée 0 juste en dessous, la porte à gauche.
     ///
     /// Séparation vue / simulation : cette classe ne fait que LIRE le GameLoop et se redessine à chaque semaine.
@@ -55,7 +55,10 @@ namespace AbibacGame.UI
         [SerializeField] private Camera _camera;
 
         [Header("Sprites (vides = carrés de couleur)")]
+        [Tooltip("Sprite d'élève de secours (blanc), si la liste de variantes est vide.")]
         [SerializeField] private Sprite _studentSprite;
+        [Tooltip("Variantes d'élèves (cheveux, pull) : l'élève n° i prend la variante i modulo le nombre de variantes.")]
+        [SerializeField] private Sprite[] _studentSprites;
         [SerializeField] private Sprite _deskSprite;
         [SerializeField] private Sprite _teacherDeskSprite;
         [SerializeField] private Sprite _boardSprite;
@@ -83,7 +86,7 @@ namespace AbibacGame.UI
         [SerializeField] private Color _atRiskMarkerColor = Color.red;
 
         private readonly List<Transform> _studentRoots = new List<Transform>();
-        private readonly List<SpriteRenderer> _studentBodies = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> _motivationDots = new List<SpriteRenderer>();
         private readonly List<GameObject> _atRiskMarkers = new List<GameObject>();
         private readonly List<bool> _present = new List<bool>();
         private readonly List<Vector2> _patrolWaypoints = new List<Vector2>();
@@ -243,7 +246,9 @@ namespace AbibacGame.UI
                     continue;
                 }
 
-                _studentBodies[i].color = MotivationPalette.Evaluate(
+                // La motivation n'est plus la couleur de tout l'élève (on ne voyait plus son sprite) :
+                // une petite pastille à ses pieds. Le détail est dans la fiche au survol.
+                _motivationDots[i].color = MotivationPalette.Evaluate(
                     students[i].Motivation, _lowMotivation, _midMotivation, _highMotivation);
                 _atRiskMarkers[i].SetActive(_gameLoop.IsAtRisk(i));
             }
@@ -320,21 +325,25 @@ namespace AbibacGame.UI
                 if (!TryGetSeatPosition(i, out Vector2 position))
                 {
                     _studentRoots.Add(null);
-                    _studentBodies.Add(null);
+                    _motivationDots.Add(null);
                     _atRiskMarkers.Add(null);
                     _present.Add(false);
                     continue;
                 }
 
-                SpriteRenderer body = CreatePerson(students[i].Name, _studentSprite, Color.white, out Transform root);
+                CreatePerson(students[i].Name, StudentSprite(i), Color.white, out Transform root);
                 root.localPosition = position;
 
                 SpriteRenderer marker = CreateSprite("AtRisk", new Vector2(0f, _personSize.y * 0.65f),
                     new Vector2(0.15f, 0.15f), null, _atRiskMarkerColor, MarkerOrder);
                 marker.transform.SetParent(root, false);
 
+                SpriteRenderer dot = CreateSprite("Motivation", new Vector2(_personSize.x * 0.38f, -_personSize.y * 0.38f),
+                    new Vector2(0.2f, 0.2f), null, Color.white, MarkerOrder);
+                dot.transform.SetParent(root, false);
+
                 _studentRoots.Add(root);
-                _studentBodies.Add(body);
+                _motivationDots.Add(dot);
                 _atRiskMarkers.Add(marker.gameObject);
                 _present.Add(true);
             }
@@ -399,6 +408,17 @@ namespace AbibacGame.UI
                 CreateSprite("Plant", new Vector2(left + 0.45f, bottom + 0.5f), new Vector2(0.8f, 0.8f),
                     _plantSprite, Color.white, FurnitureOrder);
             }
+        }
+
+        private Sprite StudentSprite(int studentIndex)
+        {
+            if (_studentSprites == null || _studentSprites.Length == 0)
+            {
+                return _studentSprite;
+            }
+
+            Sprite variant = _studentSprites[studentIndex % _studentSprites.Length];
+            return variant != null ? variant : _studentSprite;
         }
 
         /// <summary>Centre de la table : colonnes de gauche à droite, rangées du haut (tableau) vers le bas.</summary>

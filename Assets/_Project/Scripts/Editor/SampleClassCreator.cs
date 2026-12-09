@@ -129,6 +129,8 @@ namespace AbibacGame.Editor
 
             var serialized = new SerializedObject(view);
             FindOrThrow(serialized, "_studentSprite").objectReferenceValue = LoadSprite("Student");
+            SetList(FindOrThrow(serialized, "_studentSprites"),
+                new[] { LoadSprite("Student1"), LoadSprite("Student2"), LoadSprite("Student3"), LoadSprite("Student4") });
             FindOrThrow(serialized, "_deskSprite").objectReferenceValue = LoadSprite("Desk");
             FindOrThrow(serialized, "_teacherDeskSprite").objectReferenceValue = LoadSprite("TeacherDesk");
             FindOrThrow(serialized, "_boardSprite").objectReferenceValue = LoadSprite("Board");

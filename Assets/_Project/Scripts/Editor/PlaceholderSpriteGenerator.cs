@@ -77,6 +77,94 @@ namespace AbibacGame.Editor
                     "....kkk..kkk....",
                 }
             },
+            // Élève 1 : cheveux bruns, pull orange.
+            {
+                "Student1", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kbbbbbbk....",
+                    "...kbbssssbbk...",
+                    "...kbskssksbk...",
+                    "...kbssssssbk...",
+                    "...kbsssSssbk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kooooook....",
+                    "...kooooooook...",
+                    "..ksoooooooosk..",
+                    "..ksoooooooosk..",
+                    "..kkkooooookkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 2 : cheveux blonds, pull bleu.
+            {
+                "Student2", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kyyyyyyk....",
+                    "...kyyssssyyk...",
+                    "...kyskssksyk...",
+                    "...kyssssssyk...",
+                    "...kysssSssyk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kuuuuuuk....",
+                    "...kuuuuuuuuk...",
+                    "..ksuuuuuuuusk..",
+                    "..ksuuuuuuuusk..",
+                    "..kkkuuuuuukkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 3 : cheveux foncés, pull vert.
+            {
+                "Student3", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kDDDDDDk....",
+                    "...kDDssssDDk...",
+                    "...kDskssksDk...",
+                    "...kDssssssDk...",
+                    "...kDsssSssDk...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....kvvvvvvk....",
+                    "...kvvvvvvvvk...",
+                    "..ksvvvvvvvvsk..",
+                    "..ksvvvvvvvvsk..",
+                    "..kkkvvvvvvkkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
+            // Élève 4 : cheveux roux, pull rouge.
+            {
+                "Student4", new[]
+                {
+                    "................",
+                    ".....kkkkkk.....",
+                    "....kooooook....",
+                    "...koossssook...",
+                    "...koskssksok...",
+                    "...kossssssok...",
+                    "...kosssSssok...",
+                    "....kssssssk....",
+                    ".....kkkkkk.....",
+                    "....krrrrrrk....",
+                    "...krrrrrrrrk...",
+                    "..ksrrrrrrrrsk..",
+                    "..ksrrrrrrrrsk..",
+                    "..kkkrrrrrrkkk..",
+                    "....knnkknnk....",
+                    "....kkk..kkk....",
+                }
+            },
             // Mme Piou : cheveux bruns, tenue verte, une carte sous le bras.
             {
                 "TeacherPiou", new[]
