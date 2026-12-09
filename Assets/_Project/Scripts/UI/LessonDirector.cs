@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using AbibacGame.Core;
@@ -6,23 +7,25 @@ using UnityEngine;
 namespace AbibacGame.UI
 {
     /// <summary>
-    /// Met en scène la vie de la classe, en boucle et en temps réel (pendant que le joueur planifie) :
-    ///   1. on prend le créneau suivant de l'emploi du temps (et donc son prof) ;
-    ///   2. la salle change de décor (histoire ou littérature) et les élèves entrent par la porte ;
-    ///   3. le prof entre, fait cours au tableau, fait sa ronde… piloté par son TeacherBrain (exercice 8b)
-    ///      et sa PatrolRoute (exercice 8a) ;
-    ///   4. le prof sort, puis les élèves, et on recommence avec le cours suivant.
+    /// Met en scène la semaine : « cours PUIS bilan ».
+    ///   - Pendant que le joueur planifie, les élèves attendent à leur place (et bavardent : BarkDirector).
+    ///   - « Semaine suivante » lance PlayWeek : chaque créneau qui a une action payable est joué dans l'ordre.
+    ///     La salle change de décor (fondu), les élèves entrent, le prof fait cours (TeacherBrain, exercice 8b ;
+    ///     PatrolRoute, exercice 8a), puis tout le monde sort.
+    ///   - Quand le dernier cours est fini, on simule la semaine (GameLoop.NextWeek) : le bilan et les nombres
+    ///     flottants arrivent APRÈS les cours, comme dans la vraie vie.
+    ///   - SkipWeek coupe la mise en scène et simule tout de suite (bouton « Passer »).
     ///
-    /// Purement visuel : rien ici ne touche à la simulation. Une coroutine (IEnumerator + yield) décrit
-    /// la séquence dans l'ordre où on la lit, au lieu d'un Update plein de drapeaux.
+    /// Une coroutine (IEnumerator + yield) décrit la séquence dans l'ordre où on la lit, au lieu d'un Update
+    /// plein de drapeaux.
     /// À placer sur le même GameObject que le GameLoop et la ClassroomView.
     /// </summary>
     [RequireComponent(typeof(GameLoop), typeof(ClassroomView))]
     public sealed class LessonDirector : MonoBehaviour
     {
         [SerializeField] private TeacherBrainSettings _brainSettings = new TeacherBrainSettings();
-        [Tooltip("Durée d'un cours, prof dans la salle (secondes).")]
-        [Min(1f)] [SerializeField] private float _lessonDuration = 20f;
+        [Tooltip("Durée d'un cours, prof dans la salle (secondes, à vitesse 1×). Six cours par semaine : garder court.")]
+        [Min(1f)] [SerializeField] private float _weekLessonDuration = 8f;
         [Tooltip("Temps de trajet d'un élève entre la porte et sa place (secondes).")]
         [Min(0.1f)] [SerializeField] private float _studentWalkDuration = 1.2f;
         [Tooltip("Décalage entre deux élèves qui entrent ou sortent (secondes).")]
@@ -36,10 +39,16 @@ namespace AbibacGame.UI
         private ClassroomView _view;
         private SpriteRenderer _teacherBody;
         private Transform _teacherRoot;
-        private int _nextSlot;
+        private Coroutine _week;
 
-        /// <summary>Créneau de l'emploi du temps en train d'être joué à l'écran (-1 avant le premier cours).</summary>
+        /// <summary>Créneau de l'emploi du temps en train d'être joué à l'écran (-1 hors cours).</summary>
         public int CurrentSlot { get; private set; } = -1;
+
+        /// <summary>Vrai pendant la mise en scène d'une semaine (la planification est alors bloquée).</summary>
+        public bool IsPlayingWeek => _week != null;
+
+        /// <summary>Levé quand une semaine commence ou finit d'être jouée à l'écran.</summary>
+        public event Action PlaybackChanged;
 
         /// <summary>Le prof affiché, s'il est dans la salle en ce moment ; sinon null.</summary>
         public Transform TeacherInRoom =>
@@ -51,31 +60,105 @@ namespace AbibacGame.UI
             _view = GetComponent<ClassroomView>();
         }
 
-        // Start peut être une coroutine : Unity la lance toute seule.
-        private IEnumerator Start()
+        private void Start()
         {
             if (_gameLoop.Teachers.Count == 0)
             {
-                yield break; // pas de prof, pas de cours : la salle reste telle quelle
+                return; // pas de prof, pas de cours : la salle reste telle quelle
             }
 
             _teacherBody = _view.CreatePerson("Teacher", null, _teacherFallbackColor, out _teacherRoot);
             _teacherRoot.gameObject.SetActive(false);
+            // Au lancement, les élèves sont assis dans la salle du premier cours de la semaine.
+            _view.ShowRoom(_gameLoop.SlotTeacher(0).Room);
+        }
 
-            // Au lancement, les élèves sont déjà assis : on commence directement par le premier cours.
-            TeacherDefinition firstTeacher = PickNextTeacher();
-            _view.ShowRoom(firstTeacher.Room);
-            yield return PlayLesson(firstTeacher);
-
-            while (true)
+        /// <summary>
+        /// Joue les cours de la semaine à l'écran, puis simule la semaine. Sans prof (ou déjà en cours) :
+        /// simule directement. Appelé par le bouton « Semaine suivante ».
+        /// </summary>
+        public void PlayWeek()
+        {
+            if (IsPlayingWeek)
             {
-                yield return MoveStudents(toSeats: false);
-                TeacherDefinition teacher = PickNextTeacher();
+                return;
+            }
+
+            if (_teacherRoot == null)
+            {
+                _gameLoop.NextWeek();
+                return;
+            }
+
+            _week = StartCoroutine(PlayWeekRoutine());
+            PlaybackChanged?.Invoke();
+        }
+
+        /// <summary>Coupe la mise en scène en cours : tout le monde se rassoit et la semaine est simulée.</summary>
+        public void SkipWeek()
+        {
+            if (!IsPlayingWeek)
+            {
+                return;
+            }
+
+            StopCoroutine(_week);
+            _teacherRoot.gameObject.SetActive(false);
+            _view.SetFade(0f);
+            SeatEveryone();
+            FinishWeek();
+        }
+
+        private IEnumerator PlayWeekRoutine()
+        {
+            // Les créneaux joués : ceux qui ont une action, et qu'on peut payer (même règle que la simulation).
+            bool[] affordable = _gameLoop.PreviewAffordability();
+            bool studentsInside = true; // au départ, ils attendent à leur place
+            for (int slot = 0; slot < _gameLoop.Timetable.SlotCount; slot++)
+            {
+                if (_gameLoop.Timetable.ActionAt(slot) == null || !affordable[slot])
+                {
+                    continue;
+                }
+
+                CurrentSlot = slot;
+                PlaybackChanged?.Invoke();
+                TeacherDefinition teacher = _gameLoop.SlotTeacher(slot);
+                if (studentsInside)
+                {
+                    yield return MoveStudents(toSeats: false);
+                }
+
                 yield return Fade(0f, 1f);   // la salle s'assombrit…
                 _view.ShowRoom(teacher.Room); // …on change le décor dans le noir…
                 yield return Fade(1f, 0f);   // …et on rallume.
                 yield return MoveStudents(toSeats: true);
+                studentsInside = true;
                 yield return PlayLesson(teacher);
+            }
+
+            FinishWeek();
+        }
+
+        // Fin de la mise en scène : on simule la semaine (bilan, feedback), et on rend la main au joueur.
+        private void FinishWeek()
+        {
+            _week = null;
+            CurrentSlot = -1;
+            _gameLoop.NextWeek();
+            PlaybackChanged?.Invoke();
+        }
+
+        // Après un « Passer » : chaque élève encore dans la section est remis à sa place, visible.
+        private void SeatEveryone()
+        {
+            for (int i = 0; i < _gameLoop.Students.Count; i++)
+            {
+                if (_view.StudentRoot(i) != null && _view.TryGetSeatPosition(i, out Vector2 seat))
+                {
+                    _view.StudentRoot(i).localPosition = seat;
+                    _view.SetStudentPresent(i, true);
+                }
             }
         }
 
@@ -88,15 +171,6 @@ namespace AbibacGame.UI
             }
 
             _view.SetFade(to);
-        }
-
-        // Les cours suivent l'emploi du temps, créneau après créneau, en boucle.
-        private TeacherDefinition PickNextTeacher()
-        {
-            int slot = _nextSlot % _gameLoop.Timetable.SlotCount;
-            _nextSlot = slot + 1;
-            CurrentSlot = slot;
-            return _gameLoop.SlotTeacher(slot);
         }
 
         private IEnumerator PlayLesson(TeacherDefinition teacher)
@@ -134,7 +208,7 @@ namespace AbibacGame.UI
             {
                 float deltaTime = Time.deltaTime;
                 elapsed += deltaTime;
-                if (elapsed >= _lessonDuration)
+                if (elapsed >= _weekLessonDuration)
                 {
                     brain.EndLesson(); // sans effet s'il est déjà en train de sortir
                 }
