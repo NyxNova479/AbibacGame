@@ -30,31 +30,72 @@ namespace AbibacGame.Simulation
     /// </summary>
     public sealed class ActionFatigue<TAction> where TAction : class
     {
+        private readonly float _penaltyPerUse;
+        private readonly float _minEfficiency;
+        private readonly float _recoveryPerWeek;
+        private Dictionary<TAction, float> _fatigue;
+        private HashSet<TAction> _usedThisWeek;
+
+
+
         public ActionFatigue(float penaltyPerUse, float minEfficiency, float recoveryPerWeek)
         {
             // TODO (Mathis) : valider et ranger les réglages, créer le dictionnaire et l'ensemble.
-            throw new NotImplementedException("Exercice 13 : constructeur");
+            if (penaltyPerUse < 0f) throw new ArgumentOutOfRangeException(nameof(penaltyPerUse));
+            if (minEfficiency < 0f || minEfficiency > 1f) throw new ArgumentOutOfRangeException(nameof(minEfficiency));
+            if (recoveryPerWeek < 0f) throw new ArgumentOutOfRangeException(nameof(recoveryPerWeek));
+            _penaltyPerUse = penaltyPerUse;
+            _minEfficiency = minEfficiency;
+            _recoveryPerWeek = recoveryPerWeek;
+            _fatigue = new Dictionary<TAction, float>();
+            _usedThisWeek = new HashSet<TAction>();
+
         }
 
         /// <summary>Efficacité actuelle (entre minEfficiency et 1), sans rien modifier.</summary>
         public float EfficiencyOf(TAction action)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 13 : EfficiencyOf");
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            if (!_fatigue.TryGetValue(action, out float fatigue))
+            {
+                fatigue = 0f;
+            }
+            return fatigue;
+
         }
 
         /// <summary>Efficacité de cette utilisation, puis la lassitude de l'action augmente de 1.</summary>
         public float Use(TAction action)
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 13 : Use");
+            
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            if (!_fatigue.TryGetValue(action, out float fatigue))
+            {
+                fatigue = 0f;
+            }
+            float efficiency = 1f - _penaltyPerUse * fatigue;
+            efficiency = Math.Max(efficiency, _minEfficiency);
+            _fatigue[action] = fatigue + 1f;
+            _usedThisWeek.Add(action);
+            return efficiency;
+
         }
 
         /// <summary>Fin de semaine : les actions non utilisées récupèrent, puis on oublie la semaine.</summary>
         public void EndWeek()
         {
             // TODO (Mathis)
-            throw new NotImplementedException("Exercice 13 : EndWeek");
+            
+            foreach (var action in new List<TAction>(_fatigue.Keys))
+            {
+                if (!_usedThisWeek.Contains(action))
+                {
+                    _fatigue[action] = Math.Max(0f, _fatigue[action] - _recoveryPerWeek);
+                }
+            }
+
         }
     }
 }
