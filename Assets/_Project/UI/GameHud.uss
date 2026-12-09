@@ -347,3 +347,72 @@
     padding: 10px;
     font-size: 26px;
 }
+
+/* Fiche au survol d'un élève ou d'un prof (CharacterInspector.cs). */
+.inspector {
+    position: absolute;
+    width: 340px;
+    padding: 12px 14px;
+    background-color: rgba(245, 236, 215, 0.97);
+    border-width: 3px;
+    border-color: #222034;
+    border-radius: 8px;
+}
+
+.inspector-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: #222034;
+}
+
+.inspector-subtitle {
+    margin-bottom: 8px;
+    font-size: 16px;
+    -unity-font-style: italic;
+    color: #55506A;
+}
+
+.inspector-subtitle.alert {
+    color: #B23E3E;
+    -unity-font-style: bold;
+}
+
+.inspector-note {
+    margin-bottom: 6px;
+    font-size: 16px;
+    white-space: normal;
+    color: #222034;
+}
+
+.inspector-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.inspector-label {
+    width: 110px;
+    font-size: 16px;
+    color: #222034;
+}
+
+.inspector-bar {
+    flex-grow: 1;
+    height: 12px;
+    margin: 0 8px;
+    background-color: rgba(34, 32, 52, 0.15);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.inspector-fill {
+    height: 100%;
+    border-radius: 4px;
+}
+
+.inspector-value {
+    width: 64px;
+    font-size: 16px;
+    -unity-text-align: middle-right;
+    color: #222034;
+}
