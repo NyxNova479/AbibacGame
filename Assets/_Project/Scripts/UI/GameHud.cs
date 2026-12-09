@@ -361,9 +361,8 @@ namespace AbibacGame.UI
                 var title = new Label(teacher.DisplayName);
                 title.AddToClassList("slot-title");
                 row.Add(title);
-                var subject = new Label(teacher.Subject);
-                subject.AddToClassList("slot-subject");
-                row.Add(subject);
+                // La matière complète est longue : elle est dans l'infobulle du titre et dans la fiche au survol du prof.
+                title.tooltip = teacher.Subject;
 
                 var buttons = new List<Button>();
                 int slotIndex = slot; // copie locale : chaque lambda doit garder SON créneau
