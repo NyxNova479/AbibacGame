@@ -135,7 +135,7 @@ namespace AbibacGame.UI
             _weekCost = root.Q<Label>("week-cost");
             _nextWeek = root.Q<Button>("next-week");
             _nextTerm = root.Q<Button>("next-term");
-            _nextWeek.clicked += _gameLoop.NextWeek;
+            _nextWeek.clicked += HandleNextWeekClicked;
             _nextTerm.clicked += () => _gameLoop.NextWeeks(_gameLoop.WeeksPerTerm);
             _speedButton = root.Q<Button>("speed");
             _speedButton.clicked += CycleSpeed;
@@ -148,6 +148,11 @@ namespace AbibacGame.UI
             _gameLoop.PlanningChanged += Refresh;
             _gameLoop.WeekSimulated += HandleWeekSimulated;
             _gameLoop.GameEnded += HandleGameEnded;
+            if (_lessons != null)
+            {
+                _lessons.PlaybackChanged += Refresh;
+            }
+
             Refresh();
             Ready?.Invoke();
         }
@@ -163,6 +168,28 @@ namespace AbibacGame.UI
             _gameLoop.PlanningChanged -= Refresh;
             _gameLoop.WeekSimulated -= HandleWeekSimulated;
             _gameLoop.GameEnded -= HandleGameEnded;
+            if (_lessons != null)
+            {
+                _lessons.PlaybackChanged -= Refresh;
+            }
+        }
+
+        // « Semaine suivante » joue d'abord les cours à l'écran (LessonDirector), puis simule.
+        // Pendant les cours, le même bouton devient « Passer » : on coupe la mise en scène.
+        private void HandleNextWeekClicked()
+        {
+            if (_lessons == null)
+            {
+                _gameLoop.NextWeek();
+            }
+            else if (_lessons.IsPlayingWeek)
+            {
+                _lessons.SkipWeek();
+            }
+            else
+            {
+                _lessons.PlayWeek();
+            }
         }
 
         // Le créneau joué à l'écran change en continu : on le suit chaque frame (simple changement de classe USS).
@@ -451,9 +478,12 @@ namespace AbibacGame.UI
             GameClock clock = _gameLoop.Clock;
             _date.text = clock.IsCycleOver ? "Cycle terminé" : $"{clock.Year} · trimestre {clock.Term} · semaine {clock.Week}";
 
+            bool playingWeek = _lessons != null && _lessons.IsPlayingWeek;
             bool canPlay = !_gameLoop.IsGameOver && !clock.IsCycleOver;
             _nextWeek.SetEnabled(canPlay);
-            _nextTerm.SetEnabled(canPlay);
+            _nextWeek.text = playingWeek ? "Passer les cours ▶▶" : "Semaine suivante ▶";
+            _nextTerm.SetEnabled(canPlay && !playingWeek);
+            canPlay &= !playingWeek; // pendant les cours, l'emploi du temps est figé
 
             bool[] affordable = _gameLoop.PreviewAffordability();
             for (int slot = 0; slot < _slotRows.Count; slot++)

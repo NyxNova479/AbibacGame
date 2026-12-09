@@ -36,7 +36,8 @@ Règles :
 | 6b | Conditions de fin : victoire (Abitur + motivation globale) et défaites (budget, décrochages) | Évaluer un état de partie, machine à états simple | Squelette + plomberie | Fait : **proto jouable** |
 | 6c | Vie de classe : sprites provisoires, profs affichés qui font cours et circulent, élèves qui entrent, changement de salle histoire ↔ littérature | Machine à états, interpolation le long d'un trajet, séparation logique / affichage | Squelette + plomberie | Fait (exercices 8, 9, 10) |
 | 6d | Lisibilité et feedback : salle cadrée dans l'écran, bulles en UI Toolkit, bilan de semaine, nombres flottants, budget animé | Agréger des données, formater pour le joueur, « game feel » | Squelette + plomberie | Fait (exercice 11) |
-| 6e | UI lisible (agenda à gauche, classe à droite), fiches au survol, vitesse, menu principal et pause, décor d'école | Géométrie simple (point le plus proche), états d'écran, `Time.timeScale` | Squelette + plomberie | En cours (exercice 12) |
+| 6e | UI lisible (agenda à gauche, classe à droite), fiches au survol, vitesse, menu principal et pause, décor d'école | Géométrie simple (point le plus proche), états d'écran, `Time.timeScale` | Squelette + plomberie | Fait (exercice 12) |
+| 6f | Cours puis bilan, lassitude des actions (varier son plan) | Dictionnaire, état qui évolue de semaine en semaine | Squelette + plomberie | En cours (exercice 13) |
 | 7 | Événements de vie avec choix | Données d'événements, tirage pondéré | Squelette | À venir |
 
 ## Exercice 1 : `EffectiveWorkRule`
@@ -154,3 +155,12 @@ Retour de Mathis : voir la fiche d'un élève ou d'un prof (motivation, niveaux�
 - Ensuite (plomberie, Claude, PR à fusionner après ton exercice 12) : la fiche qui suit la souris (`CharacterInspector`, à ajouter sur l'objet GameLoop).
 
 Filtre le Test Runner sur la catégorie `Exercice12`. Branche `exercice-12`, puis PR.
+
+## Exercice 13 : la lassitude
+
+Constat : la même action chaque semaine est toujours le meilleur plan, donc le joueur n'a pas de vrai choix. Avec la lassitude, une action répétée rapporte moins, et une action qu'on laisse reposer récupère.
+
+- **13, `ActionFatigue<TAction>`** (`Simulation/`) : un `Dictionary` de lassitude par action, `Use` (efficacité puis +1), `EfficiencyOf` (lecture seule), `EndWeek` (récupération des actions non utilisées). Tests `ActionFatigueTests`.
+- Ensuite (plomberie, Claude, PR à fusionner après ton exercice 13) : l'efficacité appliquée aux effets des actions dans le `GameLoop`, et affichée sur les boutons de l'agenda.
+
+Filtre le Test Runner sur la catégorie `Exercice13`. Branche `exercice-13`, puis PR.
