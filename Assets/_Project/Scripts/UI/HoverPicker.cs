@@ -28,8 +28,24 @@ namespace AbibacGame.UI
     {
         public static int FindClosest(IReadOnlyList<Vector2> points, Vector2 cursor, float radius)
         {
-            // TODO (Mathis)
-            throw new NotImplementedException("Exercice 12 : FindClosest");
+
+            int closestIndex = -1;
+
+            if (points == null) throw new ArgumentNullException(nameof(points));
+            if (radius < 0f) throw new ArgumentOutOfRangeException(nameof(radius));
+            for (int i = 0; i < points.Count; i++)
+            {
+
+                Vector2 point = points[i];
+                float distanceSquared = (point - cursor).sqrMagnitude;
+                if (distanceSquared <= radius * radius)
+                {
+                    closestIndex = i;
+                    radius = distanceSquared;
+
+                }
+            }
+            return closestIndex;
         }
     }
 }
