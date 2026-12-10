@@ -32,6 +32,12 @@ namespace AbibacGame.UI
         private bool _doneThisWeek;
         private bool _answered;
 
+        /// <summary>La carte du quiz vient de s'ouvrir.</summary>
+        public event System.Action Opened;
+
+        /// <summary>Le joueur a répondu : vrai si c'est juste.</summary>
+        public event System.Action<bool> Answered;
+
         private void Awake()
         {
             _gameLoop = GetComponent<GameLoop>();
@@ -172,6 +178,8 @@ namespace AbibacGame.UI
             VisualElement pauseMenu = root.Q<VisualElement>("pause-menu");
             int insertAt = pauseMenu != null && pauseMenu.parent == root ? root.IndexOf(pauseMenu) : root.childCount;
             root.Insert(insertAt, _overlay);
+            UiJuice.PopIn(card);
+            Opened?.Invoke();
         }
 
         private void Answer(GermanQuestion question, int choice, List<Button> buttons, Label explanation, VisualElement card)
@@ -192,6 +200,11 @@ namespace AbibacGame.UI
 
             explanation.text = (correct ? "Richtig! " : "Leider falsch… ") + question.Explanation;
             explanation.style.display = DisplayStyle.Flex;
+            Answered?.Invoke(correct);
+            if (!correct)
+            {
+                UiJuice.Shake(buttons[choice]);
+            }
 
             var close = card.Q<Button>("quiz-close");
             close.text = "Continuer";

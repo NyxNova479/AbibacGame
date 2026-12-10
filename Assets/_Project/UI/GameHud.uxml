@@ -43,11 +43,14 @@
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
+    <!-- « fx » : effets par-dessus les cartes (pièces qui volent, coûts flottants), sous les menus. -->
+    <ui:VisualElement name="fx" class="world" picking-mode="Ignore" />
     <!-- Menus (GameMenus.cs) : derniers enfants = dessinés par-dessus tout, et ils bloquent les clics dessous. -->
     <ui:VisualElement name="pause-menu" class="overlay">
         <ui:VisualElement class="menu-card">
             <ui:Label text="Pause" class="menu-title" />
             <ui:Button name="resume" text="Reprendre" class="primary menu-button" />
+            <ui:Button name="sound" text="Son : activé" class="menu-button" />
             <ui:Button name="restart" text="Recommencer" class="menu-button" />
             <ui:Button name="to-title" text="Menu principal" class="menu-button" />
             <ui:Button name="quit" text="Quitter" class="menu-button" />

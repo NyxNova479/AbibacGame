@@ -204,18 +204,24 @@
     border-width: 2px;
     border-color: #222034;
     border-radius: 6px;
+    /* Juice : les boutons grossissent au survol et s'enfoncent au clic. */
+    transition-property: scale, background-color, border-color;
+    transition-duration: 0.08s, 0.15s, 0.15s;
 }
 
 .unity-button:hover {
     background-color: #A6744C;
+    scale: 1.04 1.04;
 }
 
 .unity-button:active {
     background-color: #68442A;
+    scale: 0.94 0.94;
 }
 
 .unity-button.selected {
     background-color: #52825A;
+    border-color: #F2C14E;
 }
 
 .unity-button.primary {
@@ -557,4 +563,40 @@
 
 .unity-button.quiz-done {
     background-color: #52825A;
+}
+
+/* ----- Juice (UiJuice.cs) ----- */
+
+/* Le créneau s'illumine une fraction de seconde quand on choisit une action, puis revient en fondu. */
+.slot {
+    transition-property: background-color, border-color;
+    transition-duration: 0.35s;
+}
+
+.slot.flash {
+    background-color: rgba(242, 193, 78, 0.85);
+    border-color: #F2C14E;
+    transition-duration: 0s;
+}
+
+/* Coût qui s'envole du bouton d'action. */
+.float-text.cost {
+    font-size: 20px;
+    color: #FFC27A;
+}
+
+/* Pièce : petit disque doré centré sur sa position. */
+.coin {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    translate: -50% -50%;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #6B4A12;
+    background-color: #F2C14E;
+    border-width: 2px;
+    border-color: #222034;
+    border-radius: 13px;
 }
