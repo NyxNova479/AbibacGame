@@ -211,6 +211,12 @@ namespace AbibacGame.Editor
             FindOrThrow(quizSerialized, "_quiz").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<GermanQuizDefinition>(DataFolder + "/Quiz/QuestionsAllemand.asset");
             quizSerialized.ApplyModifiedProperties();
+
+            // Bruitages (fabriqués par le code, rien à brancher).
+            if (target.GetComponent<AbibacGame.UI.SoundDirector>() == null)
+            {
+                Undo.AddComponent<AbibacGame.UI.SoundDirector>(target);
+            }
         }
 
         // Tous les assets d'un type dans un dossier (vide si le dossier n'existe pas).

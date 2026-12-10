@@ -41,6 +41,9 @@ namespace AbibacGame.UI
         private LifeEventDefinition _last;
         private VisualElement _overlay;
 
+        /// <summary>Une carte d'événement vient de s'ouvrir (son, effets).</summary>
+        public event System.Action Opened;
+
         /// <summary>Vrai tant qu'une carte d'événement est ouverte.</summary>
         public bool IsOpen => _overlay != null;
 
@@ -206,6 +209,8 @@ namespace AbibacGame.UI
             VisualElement pauseMenu = root.Q<VisualElement>("pause-menu");
             int insertAt = pauseMenu != null && pauseMenu.parent == root ? root.IndexOf(pauseMenu) : root.childCount;
             root.Insert(insertAt, _overlay);
+            UiJuice.PopIn(card);
+            Opened?.Invoke();
         }
 
         private void Choose(VisualElement card, LifeEventChoice choice, int student, string studentName)

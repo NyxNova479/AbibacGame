@@ -96,6 +96,18 @@ namespace AbibacGame.UI
         /// <summary>Levé à la fin de Start, quand la mise en page est chargée (Root et WorldLayer prêts).</summary>
         public event Action Ready;
 
+        /// <summary>Le joueur vient de choisir (vrai) ou de retirer (faux) l'action d'un créneau.</summary>
+        public event Action<int, bool> ActionToggled;
+
+        /// <summary>Choix refusé, ou créneau qui ne pourra pas être payé (énergie, argent).</summary>
+        public event Action<int> ActionRefused;
+
+        /// <summary>Le vrai budget vient de changer (écart en euros, négatif = dépense).</summary>
+        public event Action<int> BudgetChanged;
+
+        /// <summary>Calque plein écran AU-DESSUS des cartes, pour les effets (pièces, coûts flottants). Null avant Start.</summary>
+        public VisualElement FxLayer { get; private set; }
+
         /// <summary>Calque plein écran sous les cartes, pour les éléments posés sur la salle (bulles). Null avant Start.</summary>
         public VisualElement WorldLayer { get; private set; }
 
@@ -133,6 +145,7 @@ namespace AbibacGame.UI
 
             _root = root;
             WorldLayer = root.Q<VisualElement>("world");
+            FxLayer = root.Q<VisualElement>("fx") ?? WorldLayer;
             _roomArea = root.Q<VisualElement>("room-area");
             _roomArea.RegisterCallback<GeometryChangedEvent>(_ => UpdateRoomViewport());
 
@@ -224,6 +237,7 @@ namespace AbibacGame.UI
 
             _toast.text = text;
             _toast.style.display = DisplayStyle.Flex;
+            UiJuice.PopIn(_toast);
             _toast.style.opacity = 1f;
             _toastTimeLeft = seconds;
         }
@@ -339,7 +353,16 @@ namespace AbibacGame.UI
 
             if (playing >= 0 && playing < _slotRows.Count)
             {
-                _slotRows[playing].AddToClassList("playing");
+                VisualElement row = _slotRows[playing];
+                row.AddToClassList("playing");
+                UiJuice.Punch(row, 0.06f);
+                // L'argent du cours part du budget vers le créneau qui commence.
+                TeacherActionDefinition action = _gameLoop.Timetable.ActionAt(playing);
+                if (action != null && action.EuroCost > 0)
+                {
+                    UiJuice.FlyCoins(FxLayer, _budget.worldBound.center, row.worldBound.center,
+                        Mathf.Clamp(action.EuroCost / 20, 1, 6));
+                }
             }
 
             _highlightedSlot = playing;
@@ -377,7 +400,10 @@ namespace AbibacGame.UI
             int euros = _gameLoop.Budget.Euros;
             if (euros != _lastEuros)
             {
-                SpawnBudgetFloat(euros - _lastEuros);
+                int difference = euros - _lastEuros;
+                SpawnBudgetFloat(difference);
+                PlayBudgetJuice(difference);
+                BudgetChanged?.Invoke(difference);
                 _budget.EnableInClassList("budget-up", euros > _lastEuros);
                 _budget.EnableInClassList("budget-down", euros < _lastEuros);
                 _lastEuros = euros;
@@ -411,6 +437,23 @@ namespace AbibacGame.UI
                 label.style.top = startY + age * 30f;
                 label.style.opacity = 1f - age / _budgetFloatDuration;
                 _budgetFloats[i] = (label, age, startY);
+            }
+        }
+
+        // Dépense : le budget tremble et des pièces s'en échappent. Gain : des pièces arrivent de la salle.
+        private void PlayBudgetJuice(int difference)
+        {
+            Vector2 budgetCenter = _budget.worldBound.center;
+            int coins = Mathf.Clamp(Mathf.Abs(difference) / 40, 2, 10);
+            if (difference < 0)
+            {
+                UiJuice.Punch(_budget, 0.12f);
+                UiJuice.Shake(_budget, 7f);
+                UiJuice.BurstCoins(FxLayer, budgetCenter, coins);
+            }
+            else
+            {
+                UiJuice.FlyCoins(FxLayer, _roomArea.worldBound.center, budgetCenter, coins, () => UiJuice.Punch(_budget, 0.2f));
             }
         }
 
@@ -465,6 +508,7 @@ namespace AbibacGame.UI
 
             _banner.text = string.Join(" · ", parts);
             _banner.style.display = DisplayStyle.Flex;
+            UiJuice.PopIn(_banner);
             _banner.style.opacity = 1f;
             _bannerTimeLeft = _bannerDuration;
         }
@@ -535,7 +579,8 @@ namespace AbibacGame.UI
                         continue;
                     }
 
-                    var button = new Button(() => ToggleAction(slotIndex, action))
+                    Button button = null;
+                    button = new Button(() => ToggleAction(slotIndex, action, button))
                     {
                         tooltip = action.Description,
                         userData = action,
@@ -594,15 +639,38 @@ namespace AbibacGame.UI
         }
 
         // Un clic choisit l'action du créneau ; un second clic sur la même la retire.
-        private void ToggleAction(int slot, TeacherActionDefinition action)
+        // Feedback : le créneau rebondit et s'illumine, le coût s'envole du bouton ; refus = tremblement.
+        private void ToggleAction(int slot, TeacherActionDefinition action, Button button)
         {
+            VisualElement row = _slotRows[slot];
             if (_gameLoop.Timetable.ActionAt(slot) == action)
             {
                 _gameLoop.ClearSlot(slot);
+                UiJuice.Punch(row, 0.04f);
+                ActionToggled?.Invoke(slot, false);
+                return;
             }
-            else
+
+            if (!_gameLoop.TryAssign(slot, action))
             {
-                _gameLoop.TryAssign(slot, action);
+                UiJuice.Shake(row);
+                ActionRefused?.Invoke(slot);
+                return;
+            }
+
+            UiJuice.Punch(row, 0.08f);
+            row.AddToClassList("flash");
+            row.schedule.Execute(() => row.RemoveFromClassList("flash")).StartingIn(160);
+            Rect bounds = button.worldBound;
+            string cost = action.EuroCost > 0 ? $"−{action.EuroCost} € · −{action.EnergyCost} énergie" : $"−{action.EnergyCost} énergie";
+            UiJuice.FloatText(FxLayer, cost, new Vector2(bounds.center.x, bounds.yMin), "cost");
+            ActionToggled?.Invoke(slot, true);
+
+            if (!_gameLoop.PreviewAffordability()[slot])
+            {
+                // Choisi, mais ne passera pas : on le signale tout de suite.
+                UiJuice.Shake(row);
+                ActionRefused?.Invoke(slot);
             }
         }
 
@@ -645,13 +713,24 @@ namespace AbibacGame.UI
             for (int t = 0; t < _teacherLines.Count; t++)
             {
                 TeacherDefinition teacher = _gameLoop.Teachers[t];
-                _teacherLines[t].text =
-                    $"{teacher.DisplayName}\nénergie {_gameLoop.RemainingEnergy(t)} / {teacher.EnergyPerWeek}";
+                string line = $"{teacher.DisplayName}\nénergie {_gameLoop.RemainingEnergy(t)} / {teacher.EnergyPerWeek}";
+                if (_teacherLines[t].text != line && !string.IsNullOrEmpty(_teacherLines[t].text))
+                {
+                    UiJuice.Punch(_teacherLines[t], 0.1f); // l'énergie du prof a bougé
+                }
+
+                _teacherLines[t].text = line;
             }
 
             RefreshGoals();
-            _weekCost.text = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)"
-                             + (_gameLoop.QuizBonusActive ? $" · bonus allemand +{_gameLoop.QuizBonus * 100f:0} %" : "");
+            string weekCost = $"Actions : {_gameLoop.PlannedEuros()} € (+ frais)"
+                              + (_gameLoop.QuizBonusActive ? $" · bonus allemand +{_gameLoop.QuizBonus * 100f:0} %" : "");
+            if (_weekCost.text != weekCost && !string.IsNullOrEmpty(_weekCost.text))
+            {
+                UiJuice.Punch(_weekCost, 0.12f);
+            }
+
+            _weekCost.text = weekCost;
         }
 
         private static PanelSettings CreatePanelSettings()
